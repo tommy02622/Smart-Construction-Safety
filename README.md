@@ -58,3 +58,40 @@ python -m unittest discover -s tests -v
 4. 실제 결과를 공유할 때는 평가 영상 수와 추출 규칙, 정답 개수, 고정 모델 버전, 임계치, 대표 오탐/미탐을 같이 기록합니다. 임계치 선택에 쓴 영상과 최종 보고 영상은 분리합니다.
 
 이 도구는 **프레임별 박스 평가**용이며 마스크·이벤트 단위 성능, 실시간 처리 속도, Orion Board/NPU 구동, 현장 안전성은 검증하지 않습니다.
+
+## 헤드리스 CPU 추론 (포트폴리오 개선)
+
+기존 Windows 경로와 GUI를 전제로 한 코드는 원본으로 보존했습니다. 새 CLI는 GitHub에 보관한
+YOLOv8-seg ONNX를 사용해 이미지 또는 동영상의 위험 후보 박스를 프레임별 JSONL로 기록합니다.
+마스크, 음성, 경보 전달, 실시간 카메라 및 현장 안전 제어는 구현 범위에 포함하지 않습니다.
+
+Python 3.12에서 검증한 실행 예시:
+
+```bash
+python -m pip install -r requirements-inference.txt
+python src/infer_onnx.py --smoke
+python src/infer_onnx.py --input path/to/reviewed.mp4 --frame-prefix reviewed --max-frames 300 > predictions.jsonl
+python src/evaluate_hazards.py --truth reviewed_truth.jsonl --predictions predictions.jsonl
+python -m unittest discover -s tests -v
+```
+
+- **모델 검증:** 저장소 커밋 23004b331798909406cd9baee02178a1b368e005의 models/best.onnx
+  (Git blob a8f885e5c76007964034f92edea5ff0c8edeb6dd)를 사용합니다.
+  CLI는 고정 SHA-256과 입력·출력 형식이 일치해야만 CPU로 추론합니다. 검토한 모델은 ONNX opset 19,
+  표준 연산과 내부 가중치만 사용합니다. .pt 가중치를 읽지 않습니다.
+- **구조물 위험:** 기존 클래스 11·13·14·15·16을 유지하며 기본 점수는 0.25입니다.
+  비율을 유지해 입력을 맞추고, 추론 좌표를 원래 이미지로 복원한 뒤 같은 클래스의 중복 박스를 제거합니다.
+  JSON의 predictions 배열은 위 평가 도구에 바로 입력할 수 있습니다. 정답에는 동일한 프레임 ID가 필요합니다
+  (예: reviewed/000001). 관련 항목이 없는 프레임도 남깁니다.
+- **넘어짐:** 기존 스크립트는 worker/signal_man 박스의 가로/세로가 0.8보다 크면 한 프레임에서 표시했습니다.
+  새 경로는 보존 모델의 명시적 person_fallen(클래스 17)만 사용합니다. 기본 점수 0.35, 연속 3프레임에서
+  박스 IoU 0.4 이상으로 연결될 때 confirmed가 true가 됩니다. 단일 이미지에서는 기본값으로 확정하지 않습니다.
+  이 값은 검증 데이터가 없는 시작값이며, 빠른 움직임·프레임 누락·가림·낮은 FPS에서 미탐이나 지연이 생길 수
+  있습니다. confirmed는 연속 조건을 만족했다는 뜻이지 실제 사고가 확정됐다는 뜻이 아닙니다.
+- **검증 범위:** 실제 ONNX 모델과 합성 회색 입력을 사용해 CLI를 실행했습니다. 합성 텐서 테스트로 클래스,
+  좌표 복원, 중복 억제, 일시 후보 및 가림 뒤 초기화를 확인했습니다. 실제 위험 영상에서 기존 규칙 대비
+  정확도가 올랐는지, 실시간 FPS나 NPU 성능은 아직 측정하지 않았습니다.
+
+다음 검증에서는 같은 승인된 영상을 두 방식으로 처리해 구조물별 정밀도·재현율과, 넘어짐 사건 단위의
+미탐·오탐·감지 지연을 기록합니다. 넘어짐과 쪼그려 작업하기 등 정상 동작을 함께 포함하고 검증용 영상과
+임계값 조정용 영상을 분리합니다.

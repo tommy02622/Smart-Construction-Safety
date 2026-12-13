@@ -1,0 +1,4 @@
+# Verified with Python 3.12 on Linux (CPU).
+numpy==2.5.5
+onnxruntime==1.25.1
+opencv-python-headless==4.13.0.92
