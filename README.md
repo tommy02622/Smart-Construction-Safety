@@ -44,7 +44,7 @@ YOLOv8 기반 건설 현장 위험 요소 탐지 프로젝트입니다. 산업 �
 별도 설치 없이 Python 3.9 이상에서 동작합니다. 저장소의 기존 학습 파일은 읽거나 실행하지 않습니다.
 
 ```bash
-python src/evaluate_hazards.py --truth examples/hazard_truth.synthetic.jsonl --predictions examples/hazard_predictions.synthetic.jsonl
+python src/evaluate_hazards.py --truth examples/hazard_truth.synthetic.jsonl --predictions examples/hazard_predictions.synthetic.jsonl --unbound-fixture
 python -m unittest discover -s tests -v
 ```
 
@@ -54,8 +54,9 @@ python -m unittest discover -s tests -v
 
 1. 학습에 쓰지 않은 영상·현장으로 평가 세트를 고정합니다. 같은 영상의 인접 프레임이 학습과 평가에 동시에 들어가지 않도록 합니다. 위험이 없는 프레임도 포함합니다.
 2. JSONL의 각 줄에 하나의 `frame` ID와 `objects` 배열을 적습니다. 별도의 예측 JSONL에는 동일 ID와 `predictions` 배열을 적습니다. 객체의 `xyxy`는 전체 프레임 기준으로 정규화한 `[x1,y1,x2,y2]`이며, 예측에는 `score`를 추가합니다. 대상 클래스는 기존 코드와 같은 11·13·14·15·16번입니다. 해당 객체가 없으면 빈 배열을 넣고 프레임은 생략하지 않습니다.
-3. `--iou`, `--score`로 기준을 명시하고 결과 JSON을 보관합니다. 예측은 점수 높은 순으로 같은 프레임·클래스의 아직 매칭되지 않은 정답과 겹침을 비교합니다. 중복 검출은 오탐으로 잡힙니다. 전체·클래스별 TP/FP/FN과 정밀도·재현율을 출력하며 분모가 0인 경우 숫자 대신 `null`로 표시합니다.
-4. 실제 결과를 공유할 때는 평가 영상 수와 추출 규칙, 정답 개수, 고정 모델 버전, 임계치, 대표 오탐/미탐을 같이 기록합니다. 임계치 선택에 쓴 영상과 최종 보고 영상은 분리합니다.
+3. 정답의 각 줄에 사람이 검수한 원본 파일의 소문자 SHA-256(`sha256sum`)을 `source_sha256`으로, 디코딩 순서(첫 프레임은 1, 단일 이미지는 1)를 `source_frame`으로 기록합니다. 예측 파일은 같은 정보를 추론 시 기록하며, 모든 줄이 하나의 `model_sha256`을 사용해야 합니다. 파일명·프레임 ID가 같아도 원본 해시나 순서가 다르면 채점하지 않습니다. 정답에 예측 파일의 해시를 복사하지 말고 검수한 파일에서 직접 계산하세요.
+4. `--iou`, `--score`로 기준을 명시하고 결과 JSON을 보관합니다. 예측은 점수 높은 순으로 같은 프레임·클래스의 아직 매칭되지 않은 정답과 겹침을 비교합니다. 중복 검출은 오탐으로 잡힙니다. 전체·클래스별 TP/FP/FN과 정밀도·재현율을 출력하며 분모가 0인 경우 숫자 대신 `null`로 표시합니다.
+5. 실제 결과를 공유할 때는 평가 영상 수와 추출 규칙, 정답 개수, 고정 모델 버전, 임계치, 대표 오탐/미탐을 같이 기록합니다. 임계치 선택에 쓴 영상과 최종 보고 영상은 분리합니다.
 
 이 도구는 **프레임별 박스 평가**용이며 마스크·이벤트 단위 성능, 실시간 처리 속도, Orion Board/NPU 구동, 현장 안전성은 검증하지 않습니다.
 

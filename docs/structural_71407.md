@@ -39,11 +39,12 @@ N-02/03/04/05는 상황 ID이며, SO 객체 ID와 혼용하지 않습니다. 정
 python src/prepare_structural_71407.py --label-root PATH_TO_LOCAL_LABELS \
   --reviewed-manifest reviewed.jsonl --class-map object-map.json \
   --coordinates pixels --holdout-location 27 --emit holdout > holdout-truth.jsonl
-python src/evaluate_hazards.py --truth holdout-truth.jsonl --predictions holdout-predictions.jsonl
+python src/evaluate_hazards.py --truth holdout-truth.bound.jsonl --predictions holdout-predictions.jsonl
 ```
 
 27은 형식을 보여 주는 예시로, 실제 홀드아웃을 지정했다는 뜻이 아닙니다.
-두 번째 명령의 예측은 같은 프레임 ID와 순서를 사용해 기존/신규 모델에서 각각 생성합니다.
+변환기는 라벨만 읽으므로, 평가 전에 각 정답 ID를 실제 검수한 원본 이미지와 연결해 원본 이미지 SHA-256(`source_sha256`)과 `source_frame: 1`을 추가하여 holdout-truth.bound.jsonl을 만듭니다.
+두 번째 명령의 예측은 같은 프레임 ID에 같은 원본 이미지와 번호를 기록해 기존/신규 모델에서 각각 생성합니다. `--unbound-fixture`는 합성 예제 전용입니다.
 비교용 파일과 이미지 리스트는 그대로 고정하고, 임계값은 다른 검증용 장소에서만 조정합니다.
 변환기는 이미지를 업로드·복사하지 않으며 GPS·원본 경로를 내보내지 않습니다.
 테스트에는 공식 명세 형태로 직접 만든 합성 메타데이터만 사용했습니다. 실제 학습, 평가,

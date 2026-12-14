@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
+import re
 import sys
 
 # Verify against src/hazard_detection.py and the archived model metadata.
@@ -14,7 +15,7 @@ def unit(value):
     return type(value) in (int, float) and 0 <= value <= 1
 
 
-def read_records(stream, *, predictions):
+def read_records(stream, *, predictions, provenance=None):
     """Accept one complete record per frame, including frames with no objects."""
     frames = {}
     key = 'predictions' if predictions else 'objects'
@@ -30,6 +31,18 @@ def read_records(stream, *, predictions):
                 raise ValueError('frame must be a unique nonempty string')
             if not isinstance(row.get(key), list):
                 raise ValueError(f'{key} must be a list (possibly empty)')
+            if provenance is not None:
+                source = row.get('source_sha256')
+                position = row.get('source_frame')
+                model = row.get('model_sha256') if predictions else None
+                if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
+                    raise ValueError('source_sha256 must identify the original media file')
+                if type(position) is not int or position < 1:
+                    raise ValueError('source_frame must be a positive 1-based frame index')
+                if predictions and (not isinstance(model, str) or
+                                    not re.fullmatch(r'[0-9a-f]{64}', model)):
+                    raise ValueError('model_sha256 must identify the predictive model')
+                provenance[frame] = (source, position, model)
             groups = defaultdict(list)
             for obj in row[key]:
                 if not isinstance(obj, dict):
@@ -97,12 +110,27 @@ def evaluate(truth, predictions, min_iou, min_score):
             'min_score': min_score, 'micro': metrics(*totals), 'classes': classes}
 
 
+def verify_sources(truth, predictions):
+    tested_models = {entry[2] for entry in predictions.values()}
+    if len(tested_models) != 1:
+        raise ValueError('predictions must come from one model')
+    for title, records in (('truth', truth), ('predictions', predictions)):
+        if len({pair[:2] for pair in records.values()}) != len(records):
+            raise ValueError(f'{title} repeats the same source frame under different IDs')
+    for frame, source in truth.items():
+        if frame in predictions and source[:2] != predictions[frame][:2]:
+            raise ValueError(f'source media or frame mismatch for {frame!r}')
+    return tested_models.pop()
+
+
 def main(argv=None, *, stdout=None, stderr=None):
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--truth', required=True, type=Path)
     parser.add_argument('--predictions', required=True, type=Path)
+    parser.add_argument('--unbound-fixture', action='store_true',
+                        help='allow synthetic examples without media provenance; not for benchmarks')
     parser.add_argument('--iou', type=float, default=.5)
     parser.add_argument('--score', type=float, default=.25)
     args = parser.parse_args(argv)
@@ -111,11 +139,16 @@ def main(argv=None, *, stdout=None, stderr=None):
               file=stderr)
         return 2
     try:
+        truth_sources = None if args.unbound_fixture else {}
+        prediction_sources = None if args.unbound_fixture else {}
         with args.truth.open(encoding='utf-8') as f:
-            truth = read_records(f, predictions=False)
+            truth = read_records(f, predictions=False, provenance=truth_sources)
         with args.predictions.open(encoding='utf-8') as f:
-            predictions = read_records(f, predictions=True)
+            predictions = read_records(f, predictions=True, provenance=prediction_sources)
+        model = None if args.unbound_fixture else verify_sources(truth_sources, prediction_sources)
         report = evaluate(truth, predictions, args.iou, args.score)
+        report.update(schema_version=2, source_bound=not args.unbound_fixture,
+                      model_sha256=model)
     except (OSError, ValueError) as exc:
         print(f'error: {exc}', file=stderr)
         return 2

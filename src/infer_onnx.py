@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import shutil
 from pathlib import Path
 import sys
+from tempfile import SpooledTemporaryFile
 
 import numpy as np
 
@@ -139,6 +141,14 @@ def read_frames(path, synthetic, cv2, maximum):
         capture.release()
 
 
+def media_sha256(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def run(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', default=Path('models/best.onnx'), type=Path)
@@ -161,17 +171,26 @@ def run(argv=None):
 
     model, input_name, output_name = open_model(args.model, ort, args.threads)
     tracker = FallConfirmation(args.fall_frames)
+    source = None if args.smoke else media_sha256(args.input)
     count = 0
-    for count, frame in enumerate(read_frames(args.input, args.smoke, cv2, args.max_frames), 1):
-        data, geometry = tensor(frame, cv2)
-        raw, = model.run([output_name], {input_name: data})
-        detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score)
-        row = {'frame': f'{args.frame_prefix}/{count:06d}',
-               'predictions': [d for d in detections if d['class_id'] != 17],
-               'fall_candidates': tracker.step([d for d in detections if d['class_id'] == 17])}
-        print(json.dumps(row, allow_nan=False))
-    if count == 0:
-        raise ValueError('no decodable input frames')
+    # Keep incomplete or changed-source traces out of stdout.
+    with SpooledTemporaryFile(max_size=2 * 1024 * 1024, mode='w+t', encoding='utf-8') as output:
+        for count, frame in enumerate(read_frames(args.input, args.smoke, cv2, args.max_frames), 1):
+            data, geometry = tensor(frame, cv2)
+            raw, = model.run([output_name], {input_name: data})
+            detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score)
+            row = {'frame': f'{args.frame_prefix}/{count:06d}',
+                   'predictions': [d for d in detections if d['class_id'] != 17],
+                   'fall_candidates': tracker.step([d for d in detections if d['class_id'] == 17])}
+            if source is not None:
+                row.update(source_sha256=source, source_frame=count, model_sha256=ARCHIVE_SHA256)
+            print(json.dumps(row, allow_nan=False), file=output)
+        if count == 0:
+            raise ValueError('no decodable input frames')
+        if source is not None and source != media_sha256(args.input):
+            raise ValueError('source changed during inference; discard the trace')
+        output.seek(0)
+        shutil.copyfileobj(output, sys.stdout)
     print(f'processed {count} frame(s) on CPU', file=sys.stderr)
     return 0
 
