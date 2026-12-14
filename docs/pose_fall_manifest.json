@@ -1,0 +1,10 @@
+{
+  "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+  "clips": [
+    {"clip":"gm-2-Fall-01","subject":2,"split":"holdout","sha256":"0448c122dbfdffc423cc6e282cb54f60d801fc1c741de9aafca3f051db7c1abb","onset_seconds":"1.4"},
+    {"clip":"gm-2-ADL-03","subject":2,"split":"holdout","sha256":"df03bbbb1cb6c2fb7a91c61671e1722f1514a584bd226f7fa38b7f26767cd930","onset_seconds":null},
+    {"clip":"gm-2-ADL-04","subject":2,"split":"holdout","sha256":"af4e5edb1e1d7240522e92863240b9b84a076afd071bab622c37ff86685be52a","onset_seconds":null},
+    {"clip":"gm-3-Fall-04","subject":3,"split":"holdout","sha256":"a90c5a6f8c2c1bb899bf01f20615b896f67492e4267d2483cdbeacd71db62c92","onset_seconds":"1.2"},
+    {"clip":"gm-3-ADL-04","subject":3,"split":"holdout","sha256":"6fa12e415b47769e2a27e99a0efcb57393bb01cc88c58da3ad752aeda0a09ed3","onset_seconds":null}
+  ]
+}
