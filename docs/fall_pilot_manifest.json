@@ -1,0 +1,9 @@
+{
+  "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+  "clips": [
+    {"clip": "gm-1-Fall-05", "subject": 1, "split": "development", "sha256": "1aad4e2ee93b5498283fdc4a0478a5913dffc2ac8e2538574cd821ffb1b485f1", "onset_seconds": "1.8"},
+    {"clip": "gm-1-ADL-01", "subject": 1, "split": "development", "sha256": "781f8a2ec152ba27c2d405b15af5f4a28f453c6e839b61ed3f4f5e2aa9a19aa4", "onset_seconds": null},
+    {"clip": "gm-4-Fall-03", "subject": 4, "split": "holdout", "sha256": "4f178dea77bf9abb9036bcd7fedfbe345358fc2d63e1704dc49b7ec1a621e2f7", "onset_seconds": "1.7"},
+    {"clip": "gm-4-ADL-05", "subject": 4, "split": "holdout", "sha256": "d7bd6f68df5f0c526ab2a1ada10eac780fd429e7cfb58cc14b673eaf1d682d69", "onset_seconds": null}
+  ]
+}

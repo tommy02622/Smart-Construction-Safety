@@ -47,6 +47,18 @@ class PortableInferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 model.boxes_from_output(raw, (0, 0, 640, 640), .25, .35)
 
+    def test_portable_aspect_uses_pixel_geometry_and_opt_in_people(self):
+        raw = detections((0, .2, [320, 320, 120, 160]),
+                         (1, .09, [200, 320, 160, 80]),
+                         (15, .9, [320, 320, 320, 160]))
+        geometry = (0, 160, 640, 320)
+        default = model.boxes_from_output(raw, geometry, .25, .35)
+        opt_in = model.boxes_from_output(raw, geometry, .25, .35, include_people=True)
+        self.assertEqual([h['class_id'] for h in default], [15])
+        self.assertEqual([h['class_id'] for h in opt_in], [15, 0])
+        self.assertFalse(model.portable_aspect_fall(opt_in, 1280, 640))
+        self.assertTrue(model.portable_aspect_fall(opt_in, 1920, 640))
+
     def test_fall_confirmation_and_reset(self):
         fall = dict(class_id=17, score=.9, xyxy=[.1, .1, .2, .3])
         other = dict(class_id=17, score=.8, xyxy=[.5, .5, .6, .7])

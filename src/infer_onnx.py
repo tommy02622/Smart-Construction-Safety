@@ -13,6 +13,9 @@ import numpy as np
 SIZE = 640
 CLASS_COUNT = 18
 CLASS_IDS = (11, 13, 14, 15, 16, 17)
+PEOPLE = (0, 1)
+ASPECT_CONFIDENCE = .1
+ASPECT_RATIO = .8
 ARCHIVE_SHA256 = "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb"
 
 
@@ -46,7 +49,7 @@ def archived_box_pixels(xywh):
                             coords[:, :2] + coords[:, 2:] / 2))
 
 
-def boxes_from_output(raw, geometry, structural, fall, iou=.45):
+def boxes_from_output(raw, geometry, structural, fall, iou=.45, *, include_people=False):
     """Decode raw YOLOv8-seg output, using box scores but not mask prototypes."""
     if raw.shape != (1, 4 + CLASS_COUNT + 32, 8400) or not np.isfinite(raw).all():
         raise ValueError(f'unexpected or non-finite detection tensor: {raw.shape}')
@@ -58,8 +61,8 @@ def boxes_from_output(raw, geometry, structural, fall, iou=.45):
     scores = probs.max(axis=1)
     left, top, sw, sh = geometry
     result = []
-    for cls in CLASS_IDS:
-        threshold = fall if cls == 17 else structural
+    for cls in CLASS_IDS + (PEOPLE if include_people else ()):
+        threshold = ASPECT_CONFIDENCE if cls in PEOPLE else fall if cls == 17 else structural
         ranked = np.flatnonzero((labels == cls) & (scores >= threshold))
         ranked = ranked[np.argsort(-scores[ranked], kind='stable')[:1000]]
         boxes = archived_box_pixels(rows[ranked, :4])
@@ -74,6 +77,17 @@ def boxes_from_output(raw, geometry, structural, fall, iou=.45):
             indices = indices[overlaps(boxes[i], boxes[indices]) <= iou]
             kept += 1
     return sorted(result, key=lambda hit: -hit['score'])
+
+
+def portable_aspect_fall(detections, width, height):
+    """Original aspect-ratio criterion, without the old engine or test-time augmentation."""
+    for hit in detections:
+        if hit['class_id'] not in PEOPLE:
+            continue
+        x0, y0, x1, y1 = hit['xyxy']
+        if (x1 - x0) * width > ASPECT_RATIO * (y1 - y0) * height:
+            return True
+    return False
 
 
 class FallConfirmation:
@@ -160,6 +174,8 @@ def run(argv=None):
     parser.add_argument('--threads', type=int, default=2)
     parser.add_argument('--structural-score', type=float, default=.25)
     parser.add_argument('--fall-score', type=float, default=.35)
+    parser.add_argument('--compare-aspect-fall', action='store_true',
+                        help='emit an experimental portable worker-box baseline without augmentation')
     parser.add_argument('--fall-frames', type=int, default=3)
     args = parser.parse_args(argv)
     if not (0 < args.structural_score <= 1 and 0 < args.fall_score <= 1):
@@ -178,10 +194,15 @@ def run(argv=None):
         for count, frame in enumerate(read_frames(args.input, args.smoke, cv2, args.max_frames), 1):
             data, geometry = tensor(frame, cv2)
             raw, = model.run([output_name], {input_name: data})
-            detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score)
+            detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score,
+                                           include_people=args.compare_aspect_fall)
             row = {'frame': f'{args.frame_prefix}/{count:06d}',
-                   'predictions': [d for d in detections if d['class_id'] != 17],
+                   'predictions': [d for d in detections if d['class_id'] in CLASS_IDS[:-1]],
                    'fall_candidates': tracker.step([d for d in detections if d['class_id'] == 17])}
+            if args.compare_aspect_fall:
+                h, w = frame.shape[:2]
+                row['aspect_fall'] = portable_aspect_fall(detections, w, h)
+                row['aspect_people_count'] = sum(d['class_id'] in PEOPLE for d in detections)
             if source is not None:
                 row.update(source_sha256=source, source_frame=count, model_sha256=ARCHIVE_SHA256)
             print(json.dumps(row, allow_nan=False), file=output)

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+  "clips": {
+    "gm-1-Fall-05": {
+      "split": "development",
+      "onset_seconds": 1.8,
+      "frames": 174,
+      "people_frames": 2,
+      "class17_candidate_frames": 0,
+      "aspect": {
+        "detected": false,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      },
+      "class17": {
+        "detected": false,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      }
+    },
+    "gm-1-ADL-01": {
+      "split": "development",
+      "onset_seconds": null,
+      "frames": 245,
+      "people_frames": 15,
+      "class17_candidate_frames": 0,
+      "aspect": {
+        "detected": null,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      },
+      "class17": {
+        "detected": null,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      }
+    },
+    "gm-4-Fall-03": {
+      "split": "holdout",
+      "onset_seconds": 1.7,
+      "frames": 200,
+      "people_frames": 0,
+      "class17_candidate_frames": 0,
+      "aspect": {
+        "detected": false,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      },
+      "class17": {
+        "detected": false,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      }
+    },
+    "gm-4-ADL-05": {
+      "split": "holdout",
+      "onset_seconds": null,
+      "frames": 220,
+      "people_frames": 11,
+      "class17_candidate_frames": 0,
+      "aspect": {
+        "detected": null,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      },
+      "class17": {
+        "detected": null,
+        "first_delay_seconds": null,
+        "false_alarm_starts": 0
+      }
+    }
+  }
+}
