@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 
@@ -9,7 +10,13 @@ from .compare_excavator import (
     SingleTrack, excavator_candidates, mask_from_prototypes, robust_circle,
 )
 from .excavator_policy import Recovery, fixed
-from .infer_onnx import open_model, tensor
+from .evaluate_excavator_recovery import TRACE_SCHEMA
+from .infer_onnx import ARCHIVE_SHA256, open_model, tensor
+
+
+def fingerprint(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
 
 
 def summarize(rows, fps):
@@ -44,6 +51,7 @@ def run():
     args = cli.parse_args()
     if not args.input.is_file() or min(args.max_frames, args.threads) < 1:
         cli.error("a local video and positive frame/thread counts are required")
+    source_sha256 = fingerprint(args.input) if args.trace else None
     import cv2
     import onnxruntime as ort
     cv2.setNumThreads(args.threads)
@@ -98,7 +106,11 @@ def run():
     if not trace["fixed_025"]:
         cli.error("no decodable frames")
     if args.trace:
-        args.trace.write_text(json.dumps({"fps": fps, "trace": trace}, allow_nan=False) + "\n")
+        if fingerprint(args.input) != source_sha256:
+            cli.error("input video changed during replay")
+        result = {"schema": TRACE_SCHEMA, "source_sha256": source_sha256,
+                  "model_sha256": ARCHIVE_SHA256, "fps": fps, "trace": trace}
+        args.trace.write_text(json.dumps(result, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({k: summarize(v, fps) for k, v in trace.items()}, indent=2, allow_nan=False))
 
 
