@@ -8,8 +8,10 @@ import sys
 import numpy as np
 
 if __package__:
+    from .excavator_policy import Recovery
     from .infer_onnx import SIZE, open_model, overlaps, tensor, archived_box_pixels
 else:
+    from excavator_policy import Recovery
     from infer_onnx import SIZE, open_model, overlaps, tensor, archived_box_pixels
 
 
@@ -177,9 +179,14 @@ def run(argv=None):
     parser.add_argument('--max-frames',type=int,default=600)
     parser.add_argument('--threads',type=int,default=2)
     parser.add_argument('--confidence',type=float,default=.25)
+    parser.add_argument('--recovery-confidence', type=float,
+                        help='opt-in: accept recent strong-track matches only above this cutoff')
     args=parser.parse_args(argv)
     if not (args.max_frames>=1 and args.threads>=1 and 0<args.confidence<=1):
         parser.error('invalid frame cap, thread count or confidence')
+    if (args.recovery_confidence is not None
+            and not 0 < args.recovery_confidence < args.confidence):
+        parser.error('recovery confidence must be positive and below confidence')
     import cv2
     import onnxruntime as ort
     cv2.setNumThreads(args.threads)
@@ -194,18 +201,33 @@ def run(argv=None):
             raise ValueError('could not open input video')
         fps=float(cap.get(cv2.CAP_PROP_FPS))
         track=SingleTrack(fps)
+        policy = (None if args.recovery_confidence is None else
+                  Recovery(fps, low=args.recovery_confidence, high=args.confidence))
         for i in range(1,args.max_frames+1):
             ok,frame=cap.read()
             if not ok:
                 break
             batch,geo=tensor(frame,cv2)
             raw,prot=network.run([head,proto],{inp:batch})
-            candidates=excavator_candidates(raw,args.confidence)
+            cut = args.confidence if policy is None else policy.low
+            candidates=excavator_candidates(raw,cut)
             mask=box=score=None
-            if len(candidates)==1:
-                box,score,coef=candidates[0]
+            if policy is None:
+                selected = candidates[0] if len(candidates) == 1 else None
+                source = None
+            else:
+                selected, source = policy.choose(candidates)
+            if selected is not None:
+                box,score,coef=selected
                 mask=mask_from_prototypes(prot[0],coef,box,geo,frame.shape[:2],cv2)
-            row=row_for(mask,box,track,cv2,i,fps,len(candidates),score)
+            count = len(candidates) if policy is None else (1 if selected else (2 if source == 'ambiguous' else 0))
+            row=row_for(mask,box,track,cv2,i,fps,count,score)
+            if policy is not None:
+                if selected is not None:
+                    policy.observe(source, box, row['detail'] != 'missing_or_unreliable_mask')
+                elif source == 'weak_no_match':
+                    row['detail'] = source
+                row['confidence_source'] = source if selected is not None else None
             rows.append(row)
             print(json.dumps(row,allow_nan=False))
     finally:

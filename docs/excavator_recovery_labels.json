@@ -1,0 +1,17 @@
+{
+  "schema": "frame-only-smoke-v1",
+  "coordinate_space": "archived 640x640 letterbox; review against a 320x180 source preview",
+  "positive": {
+    "sha256": "9444c5dfde5843547e0a37771dd5af2708418fa12a5dd4927db27fe70359af65",
+    "frames": {
+      "1": [70, 236, 388, 390], "21": [60, 236, 378, 390],
+      "41": [60, 232, 380, 390], "61": [53, 232, 380, 390],
+      "81": [52, 232, 372, 390], "101": [52, 230, 371, 388],
+      "121": [42, 234, 365, 390], "141": [38, 230, 363, 388]
+    }
+  },
+  "negative": {
+    "sha256": "eb0ebb1e459f9616718b58d5a0c0ac63584816d26baf35ff09e99e2d4b64d067",
+    "frames": {"21": null, "41": null, "61": null, "81": null, "101": null, "121": null, "141": null}
+  }
+}
