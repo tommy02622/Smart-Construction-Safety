@@ -1,0 +1,38 @@
+{
+  "class_id": 15,
+  "score": 0.25,
+  "iou": 0.50,
+  "images": [
+    {
+      "id": "face-floor-opening",
+      "file": "face98-001.png",
+      "sha256": "20725fc6a7fe2b79b6e522e11df4114bed91fdc2a8df55c64efeeb7e6c7ca7be",
+      "scene": "FACE 98-11, concrete floor",
+      "review": "boxes",
+      "boxes": [[0.275, 0.612, 0.785, 0.831]]
+    },
+    {
+      "id": "niosh-plywood-opening",
+      "file": "niosh-001.png",
+      "sha256": "93939d952269fe51f919cafaae0b1a47ba2c0470baf7e063142d92de86af3611",
+      "scene": "NIOSH 2004-156 figure 2, plywood deck",
+      "review": "present_only"
+    },
+    {
+      "id": "niosh-roof-panel",
+      "file": "niosh-002.png",
+      "sha256": "378b4b0ebb456ba0bd2c09006e30bc1d5d30a2fc96a22f2492682ff6b86716cc",
+      "scene": "NIOSH 2004-156 figure 3, covered panel",
+      "review": "boxes",
+      "boxes": []
+    },
+    {
+      "id": "niosh-detached-frame",
+      "file": "niosh-003.png",
+      "sha256": "dce3ebb8ef0f2dd5352c6786eaced4e6ccb63a21503e7f0201d13e3e70b93513",
+      "scene": "NIOSH 2004-156 figure 4, detached skylight on ground",
+      "review": "boxes",
+      "boxes": []
+    }
+  ]
+}

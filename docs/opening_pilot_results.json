@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "class_id": 15,
+  "class_name": "opening_hole",
+  "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+  "score": 0.25,
+  "iou": 0.5,
+  "scored_images": 3,
+  "presence_only_images": 1,
+  "metrics": {
+    "class_id": 15,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "support": 1,
+    "precision": null,
+    "recall": 0.0
+  },
+  "images": {
+    "face-floor-opening": {
+      "scene": "FACE 98-11, concrete floor",
+      "source_sha256": "20725fc6a7fe2b79b6e522e11df4114bed91fdc2a8df55c64efeeb7e6c7ca7be",
+      "review": "boxes",
+      "predictions": [],
+      "metrics": {
+        "class_id": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "support": 1,
+        "precision": null,
+        "recall": 0.0
+      }
+    },
+    "niosh-plywood-opening": {
+      "scene": "NIOSH 2004-156 figure 2, plywood deck",
+      "source_sha256": "93939d952269fe51f919cafaae0b1a47ba2c0470baf7e063142d92de86af3611",
+      "review": "present_only",
+      "predictions": [
+        {
+          "xyxy": [
+            0.6085154056549072,
+            0.0,
+            0.998380184173584,
+            0.5891829386796101
+          ],
+          "score": 0.6191241145133972
+        }
+      ],
+      "target_output_present": true
+    },
+    "niosh-roof-panel": {
+      "scene": "NIOSH 2004-156 figure 3, covered panel",
+      "source_sha256": "378b4b0ebb456ba0bd2c09006e30bc1d5d30a2fc96a22f2492682ff6b86716cc",
+      "review": "boxes",
+      "predictions": [],
+      "metrics": {
+        "class_id": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "support": 0,
+        "precision": null,
+        "recall": null
+      }
+    },
+    "niosh-detached-frame": {
+      "scene": "NIOSH 2004-156 figure 4, detached skylight on ground",
+      "source_sha256": "dce3ebb8ef0f2dd5352c6786eaced4e6ccb63a21503e7f0201d13e3e70b93513",
+      "review": "boxes",
+      "predictions": [],
+      "metrics": {
+        "class_id": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "support": 0,
+        "precision": null,
+        "recall": null
+      }
+    }
+  }
+}
