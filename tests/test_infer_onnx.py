@@ -9,7 +9,7 @@ from src import infer_onnx as model
 def detections(*items):
     raw = np.zeros((1, 54, 8400), dtype=np.float32)
     for index, (cls, score, xywh) in enumerate(items):
-        raw[0, :4, index] = xywh
+        raw[0, :4, index] = np.asarray(xywh, dtype=np.float32) / model.SIZE
         raw[0, 4 + cls, index] = score
     return raw
 

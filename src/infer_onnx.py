@@ -37,6 +37,13 @@ def overlaps(box, boxes):
     return np.divide(inter, union, out=np.zeros_like(inter), where=union > 0)
 
 
+def archived_box_pixels(xywh):
+    """Pinned best.onnx emits normalized model-space xywh, not input pixels."""
+    coords = xywh * SIZE
+    return np.column_stack((coords[:, :2] - coords[:, 2:] / 2,
+                            coords[:, :2] + coords[:, 2:] / 2))
+
+
 def boxes_from_output(raw, geometry, structural, fall, iou=.45):
     """Decode raw YOLOv8-seg output, using box scores but not mask prototypes."""
     if raw.shape != (1, 4 + CLASS_COUNT + 32, 8400) or not np.isfinite(raw).all():
@@ -53,9 +60,7 @@ def boxes_from_output(raw, geometry, structural, fall, iou=.45):
         threshold = fall if cls == 17 else structural
         ranked = np.flatnonzero((labels == cls) & (scores >= threshold))
         ranked = ranked[np.argsort(-scores[ranked], kind='stable')[:1000]]
-        coords = rows[ranked, :4]
-        boxes = np.column_stack((coords[:, :2] - coords[:, 2:] / 2,
-                                  coords[:, :2] + coords[:, 2:] / 2))
+        boxes = archived_box_pixels(rows[ranked, :4])
         boxes = np.clip((boxes - [left, top, left, top]) / [sw, sh, sw, sh], 0, 1)
         indices = np.flatnonzero((boxes[:, 2:] > boxes[:, :2]).all(axis=1))
         kept = 0

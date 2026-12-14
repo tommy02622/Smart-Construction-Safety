@@ -1,0 +1,151 @@
+{
+  "video": {
+    "frames": 530,
+    "fps": 30,
+    "one_candidate": 333,
+    "unknown": 223,
+    "paired_adjacent": 288,
+    "legacy": {
+      "center_step_median_p95_px": [
+        5,
+        19.746928992992977
+      ],
+      "radius_step_median_p95_px": [
+        4,
+        20
+      ],
+      "mask_coverage_median_p05": [
+        1,
+        1
+      ]
+    },
+    "stabilized": {
+      "center_step_median_p95_px": [
+        2.731158780449542,
+        12.966772683790808
+      ],
+      "radius_step_median_p95_px": [
+        1.9859820696599968,
+        9.286481261141667
+      ],
+      "mask_coverage_median_p05": [
+        0.9995522415337098,
+        0.9794026543746084
+      ]
+    }
+  },
+  "status_counts": {
+    "not_detected": 193,
+    "reacquiring": 26,
+    "observed": 307,
+    "ambiguous": 4
+  },
+  "unknown_episode_lengths_frames": [
+    28,
+    10,
+    6,
+    17,
+    5,
+    2,
+    3,
+    2,
+    2,
+    92,
+    2,
+    3,
+    2,
+    2,
+    6,
+    10,
+    2,
+    3,
+    5,
+    21
+  ],
+  "synthetic": {
+    "control": "synthetic ellipse, alternating thin tendril, 20 px center step at frame 41",
+    "stationary": {
+      "frames": 30,
+      "fps": 30,
+      "one_candidate": 30,
+      "unknown": 1,
+      "paired_adjacent": 28,
+      "legacy": {
+        "center_step_median_p95_px": [
+          0,
+          0
+        ],
+        "radius_step_median_p95_px": [
+          61,
+          61
+        ],
+        "mask_coverage_median_p05": [
+          1,
+          1
+        ]
+      },
+      "stabilized": {
+        "center_step_median_p95_px": [
+          0,
+          0
+        ],
+        "radius_step_median_p95_px": [
+          0,
+          0
+        ],
+        "mask_coverage_median_p05": [
+          0.9838957055214724,
+          0.9838957055214724
+        ]
+      }
+    },
+    "full": {
+      "frames": 80,
+      "fps": 30,
+      "one_candidate": 77,
+      "unknown": 6,
+      "paired_adjacent": 71,
+      "legacy": {
+        "center_step_median_p95_px": [
+          0,
+          0
+        ],
+        "radius_step_median_p95_px": [
+          61,
+          61
+        ],
+        "mask_coverage_median_p05": [
+          1,
+          1
+        ]
+      },
+      "stabilized": {
+        "center_step_median_p95_px": [
+          0,
+          1.8524599972978208
+        ],
+        "radius_step_median_p95_px": [
+          0,
+          0
+        ],
+        "mask_coverage_median_p05": [
+          0.9838957055214724,
+          0.9831288343558282
+        ]
+      }
+    },
+    "within_2px_after_step_ms": 266.67,
+    "first_observed_after_dropout_frame": 34,
+    "at_dropout": [
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN",
+      "OBSERVED_2D"
+    ],
+    "at_ambiguous": [
+      "UNKNOWN",
+      "UNKNOWN",
+      "OBSERVED_2D"
+    ]
+  }
+}
