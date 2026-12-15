@@ -25,6 +25,13 @@ FROZEN = {
     'dbfce0ef073f4421aa2643a680fdc6f488f6cfd479c51d4c9bbfbd474fb777db',
     '7a3d9441f9900af7a2c3b9294557e0b280ac6d795737814ea0fbcbd30d53920b',
 }
+# Two explicitly reviewed ARGus photographs. Site identifiers are not public.
+# Exact files may appear only as one held-out group, never in fitting or tuning.
+ARGUS_TEST_ONLY = {
+    '0b6ee85f2afac88b6bbcfc02a08bf32270d13b4264d0b3aa32bca1cd186e8fe9',
+    '43316cfa691a6eb1eaea2488a537550bf25dac9790f688bf765b48da1f8eb786',
+}
+ARGUS_TEST_GROUP = 'argus-all-sites-conservative-holdout'
 MAX_INPUT_BYTES = 25 * 1024 * 1024
 
 
@@ -96,6 +103,8 @@ def prepare(manifest, root, *, synthetic_smoke=False, intake_only=False):
         digest = row['sha256']
         if not isinstance(digest, str) or not DIGEST.fullmatch(digest) or digest in digests or digest in FROZEN:
             raise ValueError('invalid, duplicate, or existing frozen-holdout SHA-256')
+        if digest in ARGUS_TEST_ONLY and (split != 'test' or site != ARGUS_TEST_GROUP):
+            raise ValueError('ARGus holdout must stay in its single reserved test group')
         digests.add(digest)
         if row.get('fully_reviewed') is not True or not isinstance(row.get('boxes'), list):
             raise ValueError('review every image with exhaustive boxes; empty means reviewed negative')

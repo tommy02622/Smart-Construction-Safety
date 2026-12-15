@@ -70,8 +70,25 @@ The two existing replay manifests are blocked by source SHA-256. This
 does not rule out modified/recropped copies: exclude the sites manually
 even when the exact hashes differ.
 
-**Current status:** the two Roboflow class-15 leads were discoverable, but
-full annotated exports were not obtained; no real training data or weights
-are included. The pack builder was exercised on procedural files only.
-This step prepares and tests the data pipeline, not a trained model or a
-validated safety system.
+## Real intake snapshot (2026-12-16)
+
+The private intake has eight reviewed images. Positive groups: two separate
+Washington FACE construction sites for development training, no positive
+validation site, and one conservatively grouped external source for test.
+The gate still rejects export, and this is far too small for useful training.
+
+The external source is [Wu et al., ARGus / RCASR gold photographs (CC BY
+4.0)](https://github.com/Trilives/argus/tree/1f2e39583ea02384f2f520870058368e17fc436b/data/gold_images).
+The public inspection **rule status is not an object bounding box**. Two files
+were hash-verified and reviewed manually: `img_0147` (one visible exposed
+floor void) and `img_0002` (covered opening, negative for class 15). Archive
+replay at confidence 0.25 / IoU 0.50 missed the single opening and made one
+false detection on the negative photo. This is a two-photo baseline, not
+a site-level accuracy estimate or evidence of training-data independence.
+
+The publisher does not release site keys. Treat the entire ARGus collection
+as a single external holdout group, not as separate sites inferred from
+filenames. Never use it for training or validation if testing on it here.
+The two reviewed exact hashes are locked to the test group. Do not evade
+that rule with other frames, JPEG re-encoding, alternate views, or repacks.
+No third-party photos, training weights, or personal information are shipped.

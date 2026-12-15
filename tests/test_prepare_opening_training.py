@@ -7,7 +7,7 @@ import unittest
 import cv2 as cv
 import numpy as np
 
-from src.prepare_opening_training import emit, FROZEN, prepare
+from src.prepare_opening_training import ARGUS_TEST_ONLY, emit, FROZEN, prepare
 
 
 class OpeningPackTests(unittest.TestCase):
@@ -68,6 +68,15 @@ class OpeningPackTests(unittest.TestCase):
         self.manifest['images'][0]['sha256'] = sorted(FROZEN)[0]
         with self.assertRaisesRegex(ValueError, 'frozen-holdout'):
             prepare(self.manifest, self.root, synthetic_smoke=True)
+
+    def test_argus_holdout_cannot_appear_in_train_or_validation_or_fake_site(self):
+        for split in ('train', 'val', 'test'):
+            with self.subTest(split=split):
+                row = self.manifest['images'][0]
+                row['sha256'] = sorted(ARGUS_TEST_ONLY)[0]
+                row['split'], row['site'] = split, 'invented-argus-site'
+                with self.assertRaisesRegex(ValueError, 'single reserved test group'):
+                    prepare(self.manifest, self.root, synthetic_smoke=True)
 
     def test_no_synthetic_or_unverified_inputs_in_real_packet(self):
         with self.assertRaisesRegex(ValueError, 'synthetic'):
