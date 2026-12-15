@@ -1,0 +1,49 @@
+{
+  "description": "One new separately credited scene; visible gear object boxes only.",
+  "clips": [
+    {
+      "id": "mta-26040996778",
+      "file": "mta-26040996778.jpg",
+      "source_sha256": "a4701df44a568ce6d7e8cd6f73d308e3bc169e1bc0476a3f5c466b11be1087ca",
+      "frame": 1,
+      "boxes": [
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.33,
+            0.19,
+            0.39125,
+            0.26166666666666666
+          ]
+        },
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.39375,
+            0.36333333333333334,
+            0.455,
+            0.4633333333333333
+          ]
+        },
+        {
+          "label": "safety_jacket",
+          "xyxy": [
+            0.30625,
+            0.255,
+            0.40125,
+            0.42833333333333334
+          ]
+        },
+        {
+          "label": "safety_jacket",
+          "xyxy": [
+            0.4825,
+            0.3383333333333333,
+            0.655,
+            0.5016666666666667
+          ]
+        }
+      ]
+    }
+  ]
+}
