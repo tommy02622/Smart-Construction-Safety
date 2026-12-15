@@ -54,7 +54,27 @@ def score_pose(rows, times, sha, onset):
                 unknown_frames=unknown_frames, longest_unknown_seconds=longest_unknown)
 
 
-def evaluate(manifest, media_dir, archive_dir, pose_dir):
+HORIZON_STATES = ('within_window', 'late', 'missed_with_full_window',
+                  'right_censored', 'not_a_fall')
+
+
+def window_outcome(result, onset, last_pts, window_seconds):
+    """Separate observed misses from clips ending before the requested window."""
+    if onset is None:
+        return 'not_a_fall'
+    delay = result['first_delay_seconds']
+    if delay is not None:
+        return 'within_window' if timestamp(delay) <= window_seconds else 'late'
+    if last_pts - onset < window_seconds:
+        return 'right_censored'
+    return 'missed_with_full_window'
+
+
+def evaluate(manifest, media_dir, archive_dir, pose_dir, *, window_seconds=None):
+    if window_seconds is not None:
+        window_seconds = timestamp(window_seconds)
+        if window_seconds <= 0:
+            raise ValueError('fall scoring window must be positive')
     archive_model = manifest['model_sha256']
     if not re.fullmatch(r'[a-f0-9]{64}', archive_model) or not manifest['clips']:
         raise ValueError('invalid archive hash or empty clip list')
@@ -80,18 +100,33 @@ def evaluate(manifest, media_dir, archive_dir, pose_dir):
         results[key] = dict(split=split, onset_seconds=clip['onset_seconds'],
                             **score_clip(a, pts, sha, archive_model, onset),
                             pose=score_pose(p, pts, sha, onset))
-    return dict(schema_version=1, archive_model=archive_model, pose_policy=POLICY,
-                person_model=PERSON, pose_model=POSE, clips=results)
+        if window_seconds is not None:
+            row = results[key]
+            row['window_outcome'] = {name: window_outcome(row[name], onset, pts[-1], window_seconds)
+                                     for name in ('aspect', 'class17', 'pose')}
+            row['followup_seconds'] = float(pts[-1] - onset) if onset is not None else None
+    result = dict(schema_version=1, archive_model=archive_model, pose_policy=POLICY,
+                  person_model=PERSON, pose_model=POSE, clips=results)
+    if window_seconds is not None:
+        result['window_seconds'] = float(window_seconds)
+        result['window_summary_by_split'] = {
+            split: {name: {state: sum(row['window_outcome'][name] == state for row in results.values()
+                                      if row['split'] == split) for state in HORIZON_STATES}
+                    for name in ('aspect', 'class17', 'pose')}
+            for split in sorted({r['split'] for r in results.values()})
+        }
+    return result
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     for arg in ('manifest', 'media-dir', 'archive-dir', 'pose-dir'):
         ap.add_argument('--' + arg, required=True, type=Path)
+    ap.add_argument('--window-seconds', help='also classify post-onset coverage at this fixed window')
     args = ap.parse_args(argv)
     try:
         result = evaluate(json.loads(args.manifest.read_text()), args.media_dir,
-                          args.archive_dir, args.pose_dir)
+                          args.archive_dir, args.pose_dir, window_seconds=args.window_seconds)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, TypeError, KeyError, InvalidOperation,
             subprocess.SubprocessError) as exc:
