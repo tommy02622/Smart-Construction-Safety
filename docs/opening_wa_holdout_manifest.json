@@ -1,0 +1,37 @@
+{
+  "class_id": 15,
+  "score": 0.25,
+  "iou": 0.5,
+  "images": [
+    {
+      "id": "stairwell-floor-void",
+      "file": "259960-007.png",
+      "sha256": "3f2f2391811bca16146dddffc8cd31015c51d44d5e2f6c20071348eb5eba42cf",
+      "scene": "WA FACE 71-274-2026, one shared framing site",
+      "review": "boxes",
+      "boxes": [
+        [
+          0.144,
+          0.109,
+          0.708,
+          0.964
+        ]
+      ]
+    },
+    {
+      "id": "same-site-oblique",
+      "file": "259960-048.png",
+      "sha256": "dbfce0ef073f4421aa2643a680fdc6f488f6cfd479c51d4c9bbfbd474fb777db",
+      "scene": "WA FACE 71-274-2026, one shared framing site",
+      "review": "present_only"
+    },
+    {
+      "id": "ground-level-ceiling-only",
+      "file": "259960-063.png",
+      "sha256": "7a3d9441f9900af7a2c3b9294557e0b280ac6d795737814ea0fbcbd30d53920b",
+      "scene": "WA FACE 71-274-2026, one shared framing site",
+      "review": "boxes",
+      "boxes": []
+    }
+  ]
+}
