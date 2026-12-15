@@ -38,3 +38,24 @@ false-positive study. Adjacent samples are not independent scenes. Training
 overlap with archived weights is unknown. The table is a desktop CPU replay;
 it says nothing about physical Raspberry Pi performance, openings, falls, or
 field safety. Do not interpret zero detections as proof that no one is there.
+
+## Verify the downloaded model on another CPU
+
+The separate Candidate YOLOX CPU ARM64 job runs an actual decoded-video
+smoke, not merely a model download or a geometry unit test. It checks the
+same digests used by the replay and the positive/blank counts `[1, 0]`. The
+positive is the NASA portrait of Eileen Collins distributed by
+[scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut),
+not construction footage. The script re-encodes this PNG and a generated
+blank to a temporary two-frame MJPEG video; neither fixture nor weights are
+checked in. The logged wall time includes Python startup and model loading,
+not FPS or sustained throughput.
+
+```sh
+curl -fL -o astronaut.png 'https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png'
+python scripts/edge_yolox_smoke.py --model yolox.onnx --image astronaut.png
+```
+
+On a 64-bit ARM Linux host add `--require-arm64` to reject other
+architectures. A pass on a hosted ARM server does not establish Raspberry
+Pi hardware, camera, temperature or sustained runtime behavior.

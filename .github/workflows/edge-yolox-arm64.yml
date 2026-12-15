@@ -1,0 +1,39 @@
+name: Candidate YOLOX CPU ARM64
+on:
+  push:
+    branches: [portfolio/edge-validation]
+    paths:
+      - '.github/workflows/edge-yolox-arm64.yml'
+      - 'scripts/edge_yolox_smoke.py'
+      - 'requirements-inference.txt'
+      - 'src/replay_custom_zone.py'
+      - 'src/replay_yolox_people.py'
+      - 'src/infer_onnx.py'
+permissions: {}
+jobs:
+  candidate:
+    if: github.repository == 'tommy02622/Smart-Construction-Safety'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - name: Fetch exact public CPU sources without submodules
+        run: |
+          git init -q .
+          git remote add origin https://github.com/tommy02622/Smart-Construction-Safety.git
+          git sparse-checkout set --no-cone /requirements-inference.txt /scripts/edge_yolox_smoke.py /src/
+          git -c protocol.version=2 fetch --no-tags --no-recurse-submodules --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -c submodule.recurse=false checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned CPU wheels
+        run: |
+          test "$(uname -m)" = aarch64
+          python3.12 -m venv .venv-edge
+          .venv-edge/bin/python -m pip install --only-binary=:all: -r requirements-inference.txt
+      - name: Download official model and NASA fixture
+        run: |
+          mkdir candidate-input
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120             'https://media.githubusercontent.com/media/opencv/opencv_zoo/a74cdfad334b102cbd8daed769fbe1d4cb1c327a/models/object_detection_yolox/object_detection_yolox_2022nov.onnx'             -o candidate-input/yolox.onnx
+          curl --fail --silent --show-error --location --proto '=https' --max-time 45             'https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png'             -o candidate-input/astronaut.png
+      - name: Decode two MJPEG frames and verify actual inference
+        run: |
+          .venv-edge/bin/python scripts/edge_yolox_smoke.py --require-arm64             --model candidate-input/yolox.onnx --image candidate-input/astronaut.png
