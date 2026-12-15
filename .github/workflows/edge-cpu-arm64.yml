@@ -1,0 +1,38 @@
+name: Edge CPU ARM64
+on:
+  push:
+    branches: [portfolio/edge-validation]
+    paths:
+      - '.github/workflows/edge-cpu-arm64.yml'
+      - 'scripts/edge_cpu_smoke.py'
+      - 'requirements-inference.txt'
+      - 'models/best.onnx'
+      - 'src/**'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.repository == 'tommy02622/Smart-Construction-Safety'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /models/best.onnx
+            /requirements-inference.txt
+            /scripts/edge_cpu_smoke.py
+            /src/
+            /tests/
+      - name: Confirm native ARM64 runner and install pinned CPU packages
+        run: |
+          test "$(uname -m)" = aarch64
+          python3.12 -m venv .venv-edge
+          .venv-edge/bin/python -m pip install --only-binary=:all: -r requirements-inference.txt
+      - name: Test detection and run decoded-file smoke
+        run: |
+          .venv-edge/bin/python -m unittest discover -s tests -q
+          .venv-edge/bin/python scripts/edge_cpu_smoke.py --require-arm64
