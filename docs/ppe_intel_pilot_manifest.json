@@ -1,0 +1,85 @@
+{
+  "description": "One image each, visible gear boxes only; bench, not compliance;",
+  "clips": [
+    {
+      "id": "8964295",
+      "source_sha256": "2e633994b2a2f205c3a68786bb33940889cbf614d6b01bf96cdefcf2045cd8e5",
+      "frame": 1,
+      "boxes": [
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.27625,
+            0.13333333333333333,
+            0.39375,
+            0.2733333333333333
+          ]
+        },
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.5975,
+            0.12222222222222222,
+            0.71,
+            0.27111111111111114
+          ]
+        },
+        {
+          "label": "safety_jacket",
+          "xyxy": [
+            0.235,
+            0.4022222222222222,
+            0.475,
+            0.9333333333333333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2048246",
+      "source_sha256": "6674e312dd078541910dfc8492700df620c3c59b278f98409a693adc993eeedf",
+      "frame": 1,
+      "boxes": [
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.21125,
+            0.13333333333333333,
+            0.25625,
+            0.19333333333333333
+          ]
+        },
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.4625,
+            0.16666666666666666,
+            0.50875,
+            0.21555555555555556
+          ]
+        },
+        {
+          "label": "safety_helmet",
+          "xyxy": [
+            0.39625,
+            0.47555555555555556,
+            0.4175,
+            0.5111111111111111
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8829702",
+      "source_sha256": "f435c8817ea307017f3bf118b067cbad0f3f4179f9ea8a79883c36ec541d3dd7",
+      "frame": 91,
+      "boxes": []
+    },
+    {
+      "id": "9554338",
+      "source_sha256": "287dba9fb75c00a9aa129cefa1cda646aa71dc997a9953fff391a09fb074a386",
+      "frame": 1,
+      "boxes": []
+    }
+  ]
+}
