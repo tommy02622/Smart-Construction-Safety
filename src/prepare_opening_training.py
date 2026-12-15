@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 SPLITS = ('train', 'val', 'test')
 KEY = re.compile(r'[A-Za-z0-9_-]{1,80}\Z')
 DIGEST = re.compile(r'[0-9a-f]{64}\Z')
-LICENSES = {'CC-BY-4.0', 'CC0-1.0', 'agency-public-use', 'owner-authorized', 'synthetic-original'}
+LICENSES = {'CC-BY-2.0', 'CC-BY-4.0', 'CC0-1.0', 'agency-public-use', 'owner-authorized', 'synthetic-original'}
 # Freeze these replay-only inputs independently of caller-controlled manifests.
 # Includes both scored and presence-only photos from the NIOSH and WA benchmarks.
 FROZEN = {
@@ -64,7 +64,7 @@ def checked_media(root, row, cv, np):
     return path, ext, dhash
 
 
-def prepare(manifest, root, *, synthetic_smoke=False):
+def prepare(manifest, root, *, synthetic_smoke=False, intake_only=False):
     import cv2 as cv
     import numpy as np
 
@@ -106,19 +106,27 @@ def prepare(manifest, root, *, synthetic_smoke=False):
             raise ValueError('possible near-duplicate across partitions; review scene grouping')
         groups[split].append(dict(id=key, site=site, source=source, ext=ext, lines=lines,
                                   sha256=digest, dhash=dhash))
-    counts = {}
+    counts, missing = {}, {}
     for split, rows in groups.items():
-        sites = len({r['site'] for r in rows})
-        positives = sum(bool(r['lines']) for r in rows)
-        if sites < (2 if split == 'train' else 1) or not 0 < positives < len(rows):
-            raise ValueError(f'{split} requires both positive and negative reviewed images and enough sites')
-        counts[split] = dict(sites=sites, images=len(rows), positive=positives,
-                             negative=len(rows)-positives, boxes=sum(len(r['lines']) for r in rows))
+        positive_sites = len({r['site'] for r in rows if r['lines']})
+        positive = sum(bool(r['lines']) for r in rows)
+        negative = len(rows) - positive
+        counts[split] = dict(sites=len({r['site'] for r in rows}), images=len(rows),
+                             positive=positive, negative=negative, positive_sites=positive_sites,
+                             boxes=sum(len(r['lines']) for r in rows))
+        need = max(0, (2 if split == 'train' else 1) - positive_sites)
+        if need or not negative:
+            missing[split] = dict(positive_sites=need, negative_images=int(not negative))
+    if missing and not intake_only:
+        raise ValueError(f'insufficient reviewed positive sites or negatives: {missing}')
     return groups, dict(schema_version=1, class_map={'0': 'opening_hole', 'archived_id': 15},
-                        synthetic_smoke=synthetic_smoke, counts=counts)
+                        synthetic_smoke=synthetic_smoke, counts=counts,
+                        ready_for_pack=not missing, missing=missing)
 
 
 def emit(groups, report, output):
+    if report.get('ready_for_pack') is not True:
+        raise ValueError('insufficient reviewed positive sites or negatives')
     output = output.resolve()
     if output.exists() or not output.parent.is_dir():
         raise ValueError('provide a new directory under an existing parent')
@@ -150,12 +158,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ('manifest', 'images'):
         parser.add_argument('--'+flag, required=True, type=Path)
-    parser.add_argument('--output', type=Path, help='optional new local directory; omission audits only')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--output', type=Path, help='optional new local directory; omission audits only')
+    modes.add_argument('--intake-only', action='store_true',
+                       help='validate available inputs and report missing sites without writing a pack')
     parser.add_argument('--synthetic-smoke', action='store_true')
     args = parser.parse_args(argv)
     try:
         manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
-        groups, report = prepare(manifest, args.images, synthetic_smoke=args.synthetic_smoke)
+        groups, report = prepare(manifest, args.images, synthetic_smoke=args.synthetic_smoke,
+                                 intake_only=args.intake_only)
         if args.output is not None:
             emit(groups, report, args.output)
     except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:

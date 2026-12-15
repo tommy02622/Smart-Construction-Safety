@@ -32,7 +32,7 @@ class OpeningPackTests(unittest.TestCase):
 
     def test_groups_and_exports_with_blank_negatives(self):
         groups, report = prepare(self.manifest, self.root, synthetic_smoke=True)
-        self.assertEqual(report['counts']['train'], dict(sites=2, images=4, positive=2, negative=2, boxes=2))
+        self.assertEqual(report['counts']['train'], dict(sites=2, images=4, positive=2, negative=2, positive_sites=2, boxes=2))
         self.assertEqual(report['class_map']['archived_id'], 15)
         target = self.root/'pack'
         emit(groups, report, target)
@@ -88,3 +88,24 @@ class OpeningPackTests(unittest.TestCase):
             emit(groups, report, output)
         self.assertFalse(output.exists())
         self.assertEqual(list(self.root.glob('.opening-pack-*')), [])
+
+
+    def test_one_positive_site_cannot_pass_training_gate(self):
+        self.manifest['images'][2]['boxes'] = []
+        # Extra background-only sites must not satisfy positive scene diversity.
+        with self.assertRaisesRegex(ValueError, 'insufficient reviewed positive sites'):
+            prepare(self.manifest, self.root, synthetic_smoke=True)
+        groups, report = prepare(self.manifest, self.root, synthetic_smoke=True, intake_only=True)
+        self.assertFalse(report['ready_for_pack'])
+        self.assertEqual(report['missing'], {'train': {'positive_sites': 1, 'negative_images': 0}})
+        with self.assertRaisesRegex(ValueError, 'insufficient'):
+            emit(groups, report, self.root/'pack')
+        self.assertFalse((self.root/'pack').exists())
+
+    def test_intake_mode_keeps_rights_and_empty_partition_guards(self):
+        self.manifest['images'] = self.manifest['images'][:4]
+        _, report = prepare(self.manifest, self.root, synthetic_smoke=True, intake_only=True)
+        self.assertEqual(report['missing']['test'], {'positive_sites': 1, 'negative_images': 1})
+        self.manifest['images'][0]['training_use_confirmed'] = False
+        with self.assertRaisesRegex(ValueError, 'rights'):
+            prepare(self.manifest, self.root, synthetic_smoke=True, intake_only=True)

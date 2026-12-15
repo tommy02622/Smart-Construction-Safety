@@ -46,13 +46,20 @@ Put entries under `{"schema_version":1,"images":[...]}`. Public sources
 also need an HTTPS `source_url`, an approved rights basis and credit.
 Use an empty `boxes` list only after reviewing for negatives. Each split
 must have a positive and a negative, and the training split needs at least
-two sites. These are leakage/balance checks, **not a sufficiency standard**.
+two sites with **positively annotated openings**, not merely two site names. These are leakage/balance checks, **not a sufficiency standard**.
 
 ```sh
 python -m src.prepare_opening_training --manifest reviewed.json --images local-media
+# Before all splits are available, audit reviewed media and list missing sites:
+python -m src.prepare_opening_training --manifest reviewed.json --images local-media --intake-only
 # Optional copy to a new private directory to start an isolated experiment:
 python -m src.prepare_opening_training --manifest reviewed.json --images local-media --output ./private-yolo-pack
 ```
+
+An intake with `ready_for_pack: false` is not a training dataset. Intake
+retains the same rights, hash, duplicate and existing-benchmark checks and
+cannot write a pack. For example, backgrounds from another site do not make
+up for having only one site with a visible opening.
 
 The pack contains YOLO box labels, images, a dataset YAML and an aggregate
 audit. It contains no source URLs or rights details; keep the original
