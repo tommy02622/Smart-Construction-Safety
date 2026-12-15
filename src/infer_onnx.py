@@ -14,6 +14,7 @@ SIZE = 640
 CLASS_COUNT = 18
 CLASS_IDS = (11, 13, 14, 15, 16, 17)
 PEOPLE = (0, 1)
+PEOPLE_COUNT_SCORE = .25
 ASPECT_CONFIDENCE = .1
 ASPECT_RATIO = .8
 ARCHIVE_SHA256 = "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb"
@@ -88,6 +89,15 @@ def portable_aspect_fall(detections, width, height):
         if (x1 - x0) * width > ASPECT_RATIO * (y1 - y0) * height:
             return True
     return False
+
+
+def count_people(detections):
+    """Count visible archived worker/signal-man boxes, not unique tracks."""
+    boxes = [hit for hit in detections if hit['class_id'] in PEOPLE
+             and hit['score'] >= PEOPLE_COUNT_SCORE]
+    worker = sum(hit['class_id'] == 0 for hit in boxes)
+    signal_man = len(boxes) - worker
+    return dict(worker=worker, signal_man=signal_man, total=len(boxes), boxes=boxes)
 
 
 class FallConfirmation:
@@ -176,6 +186,8 @@ def run(argv=None):
     parser.add_argument('--fall-score', type=float, default=.35)
     parser.add_argument('--compare-aspect-fall', action='store_true',
                         help='emit an experimental portable worker-box baseline without augmentation')
+    parser.add_argument('--count-people', action='store_true',
+                        help='count archived worker/signal-man boxes per frame at score >= .25')
     parser.add_argument('--fall-frames', type=int, default=3)
     args = parser.parse_args(argv)
     if not (0 < args.structural_score <= 1 and 0 < args.fall_score <= 1):
@@ -195,7 +207,7 @@ def run(argv=None):
             data, geometry = tensor(frame, cv2)
             raw, = model.run([output_name], {input_name: data})
             detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score,
-                                           include_people=args.compare_aspect_fall)
+                                           include_people=args.compare_aspect_fall or args.count_people)
             row = {'frame': f'{args.frame_prefix}/{count:06d}',
                    'predictions': [d for d in detections if d['class_id'] in CLASS_IDS[:-1]],
                    'fall_candidates': tracker.step([d for d in detections if d['class_id'] == 17])}
@@ -203,6 +215,8 @@ def run(argv=None):
                 h, w = frame.shape[:2]
                 row['aspect_fall'] = portable_aspect_fall(detections, w, h)
                 row['aspect_people_count'] = sum(d['class_id'] in PEOPLE for d in detections)
+            if args.count_people:
+                row['people'] = count_people(detections)
             if source is not None:
                 row.update(source_sha256=source, source_frame=count, model_sha256=ARCHIVE_SHA256)
             print(json.dumps(row, allow_nan=False), file=output)
