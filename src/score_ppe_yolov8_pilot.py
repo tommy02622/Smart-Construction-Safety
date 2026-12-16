@@ -85,17 +85,7 @@ def score(actual, predicted):
     return rows
 
 
-def run(model_path, media, subset):
-    import cv2
-    import onnxruntime as ort
-    from src.infer_onnx import read_frames
-
-    manifests = Path(__file__).resolve().parents[1] / 'docs'
-    filename, expected = MANIFESTS[subset]
-    source_manifest = (manifests / filename).read_bytes()
-    sha = hashlib.sha256(source_manifest).hexdigest()
-    if sha != expected:
-        raise ValueError('fixed manifest SHA-256 mismatch')
+def open_candidate(model_path, ort):
     model = model_path.read_bytes()
     if hashlib.sha256(model).hexdigest() != MODEL_SHA:
         raise ValueError('model SHA-256 mismatch')
@@ -108,6 +98,21 @@ def run(model_path, media, subset):
             or len(out) != 1 or out[0].shape != [1, 18, 8400]
             or metadata.get(1) != 'hardhat' or metadata.get(3) != 'safety vest'):
         raise ValueError('unrecognized PPE model signature')
+    return session, inp[0].name, out[0].name
+
+
+def run(model_path, media, subset):
+    import cv2
+    import onnxruntime as ort
+    from src.infer_onnx import read_frames
+
+    manifests = Path(__file__).resolve().parents[1] / 'docs'
+    filename, expected = MANIFESTS[subset]
+    source_manifest = (manifests / filename).read_bytes()
+    sha = hashlib.sha256(source_manifest).hexdigest()
+    if sha != expected:
+        raise ValueError('fixed manifest SHA-256 mismatch')
+    session, input_name, output_name = open_candidate(model_path, ort)
     rows = []
     for item in json.loads(source_manifest)['clips']:
         clip = media / item.get('file', item['id']+'.mp4')
@@ -121,7 +126,7 @@ def run(model_path, media, subset):
         if selected is None or media_sha256(clip) != item['source_sha256']:
             raise ValueError(f"missing frame or media changed: {item['id']}")
         tensor, geometry = preprocessing(selected)
-        output, = session.run([out[0].name], {inp[0].name: tensor})
+        output, = session.run([output_name], {input_name: tensor})
         predictions = decode(output, geometry)
         rows.append(dict(id=item['id'], source_sha256=item['source_sha256'], frame=item['frame'],
                          counts=score(item['boxes'], predictions), predictions=predictions))

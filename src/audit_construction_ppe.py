@@ -18,7 +18,7 @@ EPS = 1e-5
 MANIFEST = 'construction-ppe/manifest.jsonl'
 
 
-def boxes(payload):
+def yolo_rows(payload):
     data = []
     for line in payload.decode('utf-8').splitlines():
         tokens = line.split()
@@ -31,8 +31,12 @@ def boxes(payload):
                 or min(w, h) <= 0 or min(x-w/2, y-h/2) < -EPS
                 or max(x+w/2, y+h/2) > 1+EPS):
             raise ValueError('invalid normalized box or class ID')
-        data.append((cls, w, h))
+        data.append((cls, x, y, w, h))
     return data
+
+
+def boxes(payload):
+    return [(cls, w, h) for cls, _, _, w, h in yolo_rows(payload)]
 
 
 def zip_pairs(archive):
