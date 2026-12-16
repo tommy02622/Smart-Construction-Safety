@@ -49,3 +49,53 @@ python src/evaluate_hazards.py --truth holdout-truth.bound.jsonl --predictions h
 변환기는 이미지를 업로드·복사하지 않으며 GPS·원본 경로를 내보내지 않습니다.
 테스트에는 공식 명세 형태로 직접 만든 합성 메타데이터만 사용했습니다. 실제 학습, 평가,
 정확도 개선 및 현장 사용 가능성은 아직 검증하지 않았습니다.
+
+## Opening candidate inventory before requesting frames
+
+[AI Hub 71407](https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&dataSetSn=71407&topMenu=100)
+lists `DO-03` (개구부), 3,860 region annotations across the full release.
+That is not the number of exposed horizontal floor voids or the count in
+these selected archives. Keep this code **out** of any automatic mapping to
+archive class 15. A box-shaped or polygon-shaped label establishes neither
+floor orientation nor whether a cover is present. Scenario labels describe
+the recording scenario, not its object boxes.
+
+Start with the eight approved **label** ZIPs (about 7.3 MB total in the
+[official file inventory](https://www.aihub.or.kr/aihubdata/data/view.do?aihubDataSe=data&currMenu=120&dataSetSn=71407&topMenu=100)),
+not the paired image ZIPs (about 6.2 GB if all are fetched):
+
+| Scenario | Train labels | Validation labels | Train images | Validation images |
+|---|---:|---:|---:|---:|
+| N-03 | 487826 | 488052 | 487713 | 487939 |
+| N-04 | 487827 | 488053 | 487714 | 487940 |
+| Y-03 | 487836 | 488062 | 487723 | 487949 |
+| Y-04 | 487837 | 488063 | 487724 | 487950 |
+
+Use an already approved local download. If using the [official shell
+guide](https://www.aihub.or.kr/devsport/apishell/list.do), enumerate only
+the label file keys; omitting the file-key argument requests the full release.
+Keep API keys out of chat, version control and shared logs. The census itself
+takes no key, needs no network access and never extracts ZIP members:
+
+```sh
+python -m src.census_opening_71407 \
+  --shard '487826=/local/path/to/train-N03-labels.zip' \
+  --shard '488052=/local/path/to/val-N03-labels.zip' > census-private.json
+```
+
+The report records examined frame/instance counts and observed geometry
+shapes, candidate frame counts by site (sorted with IDs omitted), paired image
+keys, and location/recording overlap between the supplied provider partitions.
+It suppresses source IDs, label paths, GPS and coordinate payloads. Duplicate
+frames, ambiguous sections, declared scenario mismatches and broken ZIPs fail
+without emitting a usable report. A candidate count of zero is not evidence
+that no object is present. Missing shards appear explicitly. Label provenance,
+units and licensing still require human review.
+
+Only after the census, inspect frames from useful paired archives privately,
+sample separate sites and recordings, and independently label exposed floor
+voids versus covers, guarded openings, edges and ambiguous views. Split by
+location before fitting and keep the entire ARGus source as a separate final
+test group. Do not assume the provider's split or the archived model's prior
+training is disjoint. No AI Hub labels, images, API calls or model training
+were used to test this command; the included cases are procedural ZIP fixtures.
