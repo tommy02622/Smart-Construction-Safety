@@ -1,4 +1,4 @@
-"""Fit the PPE classification heads on a pinned train subset and score before/after."""
+"""Fit PPE heads on a pinned train subset and score before/after."""
 import argparse
 from collections import Counter
 import hashlib
@@ -19,6 +19,7 @@ CONFIG_BLOB = '6f984c30c65857419deeeebfdf7dc4e7d7bce6f8'
 SEED = 6210
 SCORE = .35
 TRAIN_LIMIT = 160
+JOINT_LIMIT = 400
 NAMES = ('safety_helmet', 'safety_jacket')
 
 
@@ -85,7 +86,7 @@ def evaluate(model, validation, ingest, torch):
             for key,v in totals.items()}
 
 
-def run(archive_path, model_dir, output, count, val_limit):
+def run(archive_path, model_dir, output, count, val_limit, *, fit_boxes=False):
     import numpy as np
     from PIL import Image, ImageOps
     import torch
@@ -109,14 +110,22 @@ def run(archive_path, model_dir, output, count, val_limit):
     head={n:p for n,p in model.named_parameters() if 'class_embed' in n or 'enc_score_head' in n}
     if len(head)!=8:
         raise ValueError('unexpected set of classification tensors')
+    geometry={n:p for n,p in model.named_parameters()
+              if 'bbox_embed' in n or 'enc_bbox_head' in n} if fit_boxes else {}
+    if fit_boxes and len(geometry)!=24:
+        raise ValueError('unexpected set of localization tensors')
     for p in model.parameters():
         p.requires_grad_(False)
-    for p in head.values():
+    trained_params={**head, **geometry}
+    for p in trained_params.values():
         p.requires_grad_(True)
     # Keep backbone running statistics and all non-head weights fixed.
     model.eval()
-    init={n:p.detach().clone() for n,p in head.items()}
-    optimizer=torch.optim.AdamW(head.values(),lr=.001)
+    init={n:p.detach().clone() for n,p in trained_params.items()}
+    groups=[{'params':list(head.values()),'lr':.001}]
+    if geometry:
+        groups.append({'params':list(geometry.values()),'lr':.0001})
+    optimizer=torch.optim.AdamW(groups)
     losses=[]
     label_tally=Counter()
     with ZipFile(archive_path) as arc:
@@ -147,16 +156,23 @@ def run(archive_path, model_dir, output, count, val_limit):
             if n%20==0:
                 print(f'Completed {n}/{count} train images',file=sys.stderr,flush=True)
         updated=sum(not torch.equal(init[n], v.detach()) for n,v in head.items())
-        if updated!=len(head):
-            raise ValueError('not all expected classification tensors updated')
+        geometry_updated=sum(not torch.equal(init[n], v.detach()) for n,v in geometry.items())
+        if updated!=len(head) or (fit_boxes and not geometry_updated):
+            raise ValueError('expected classification/localization tensors did not update')
         trained=evaluate(model,validation,ingest,torch)
-    save_file({n:v.detach().cpu().clone() for n,v in head.items()},output)
-    return dict(schema_version=1,dataset_sha256=SHA256,publisher_model_sha256=MODEL_SHA,
+    if any(not bool(torch.isfinite(t).all()) for t in trained_params.values()):
+        raise ValueError('non-finite fitted head tensor')
+    save_file({n:v.detach().cpu().clone() for n,v in trained_params.items()},output)
+    result = dict(schema_version=1,dataset_sha256=SHA256,publisher_model_sha256=MODEL_SHA,
                 upstream_revision=UPSTREAM,head_sha256=sha(output),
                 train_images=count,updates=count,validation_images=len(validation),
                 train_boxes=dict(helmet=label_tally[0],vest=label_tally[1]),head_tensors_updated=updated,
                 seed=SEED,confidence=SCORE,matching_iou=.5,before=baseline,after=trained,
                 mean_training_loss=sum(losses)/len(losses),field_holdout=False)
+    if fit_boxes:
+        result.update(fit_mode='classification_and_localization_heads',
+                      geometry_tensors=len(geometry),geometry_tensors_updated=geometry_updated)
+    return result
 
 
 def main(argv=None):
@@ -164,8 +180,12 @@ def main(argv=None):
     for name in ('archive','model-dir','output'):
         p.add_argument('--'+name,required=True,type=Path)
     p.add_argument('--smoke', action='store_true', help='use 2 training and 2 validation images only')
+    p.add_argument('--fit-boxes', action='store_true',
+                   help='also fit the localization heads on a fixed 400-image train subset')
     a=p.parse_args(argv)
-    report=run(a.archive,a.model_dir,a.output,2 if a.smoke else TRAIN_LIMIT,2 if a.smoke else 200)
+    train_count=2 if a.smoke else JOINT_LIMIT if a.fit_boxes else TRAIN_LIMIT
+    report=run(a.archive,a.model_dir,a.output,train_count,2 if a.smoke else 200,
+               fit_boxes=a.fit_boxes)
     print(json.dumps(report,sort_keys=True,indent=2,allow_nan=False))
 
 

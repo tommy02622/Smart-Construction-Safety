@@ -58,3 +58,25 @@ for helmet and 1.53% for vest. A higher count of small vests did not overcome
 the overall error tradeoff. Do not export or adopt this head as an edge
 deployment model. For a different experiment, fit a detector that can learn
 PPE localization as well as class scores and keep field imagery separate.
+
+## Joint classification and localization experiment
+
+`--fit-boxes` selects 400 seeded train images (including the previous 160 as
+a deterministic prefix), from the same split. With the same initialization and
+input resolution it also updates the decoder and encoder bounding-box heads
+at learning rate .0001; classification remains .001. The backbone is frozen.
+The output contains partial fitted head weights, not a standalone model.
+Both the fit mode and the count of bounding-box tensors actually updated are
+recorded. The before/after scores use the same prior 200-image development
+split and fixed cutoffs; two factors changed (sample count and trainable
+layers), so this is not a controlled isolation of either factor.
+
+The 400 selected images contained 664 helmet and 757 vest boxes. All eight
+classification and all 24 bounding-box tensors changed. On the same 200
+development images, the joint result was **helmet 7 TP / 175 FP / 287 FN**
+(6/153 small) and **vest 88 TP / 714 FP / 252 FN** (28/141 small). Compared
+with the 160-image head-only experiment, false positives dropped and more
+gear objects matched, but overall precision was still 3.85% for helmet and
+10.97% for vest. It substantially underperformed the older YOLOv8 candidate
+on this split. This head was not adopted or exported; do not treat the
+small-vest result as an improvement in isolation from the false positives.
