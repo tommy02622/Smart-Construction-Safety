@@ -66,16 +66,25 @@ audit. It contains no source URLs or rights details; keep the original
 manifest privately next to it. Do not publish the pack without separate
 permission. `--synthetic-smoke` accepts only locally generated originals
 and marks the audit as synthetic; it has no bearing on real detection.
-The two existing replay manifests are blocked by source SHA-256. This
-does not rule out modified/recropped copies: exclude the sites manually
-even when the exact hashes differ.
+Existing replay assets are blocked by source SHA-256 and a visual check
+(described below). Exclude the entire replay site manually even when a
+substantial crop or alternate view has a different fingerprint.
 
 ## Real intake snapshot (2026-12-16)
 
-The private intake has eight reviewed images. Positive groups: two separate
-Washington FACE construction sites for development training, no positive
-validation site, and one conservatively grouped external source for test.
-The gate still rejects export, and this is far too small for useful training.
+The private intake originally had eight rows, but the Washington FACE
+71-274-2026 JPEG candidate and the frozen PNG called `same-site-oblique`
+were two encodings of the same 2217×1663 photo. Their exact file hashes differ,
+but their difference hashes match, they show the same viewpoint, and both
+come from the same agency case. Remove this entire site from training intake,
+not just the detected derivative.
+
+The corrected intake has seven reviewed images. It has one training site
+with a positive, no positive validation site, and one conservatively grouped
+external test source with a positive. Strict export rejects the intake. At a
+minimum another independent training positive site and an independent
+validation positive site must be added; meeting the minimum would still not
+demonstrate sufficient training data. No model was trained on this intake.
 
 The external source is [Wu et al., ARGus / RCASR gold photographs (CC BY
 4.0)](https://github.com/Trilives/argus/tree/1f2e39583ea02384f2f520870058368e17fc436b/data/gold_images).
@@ -92,3 +101,19 @@ filenames. Never use it for training or validation if testing on it here.
 The two reviewed exact hashes are locked to the test group. Do not evade
 that rule with other frames, JPEG re-encoding, alternate views, or repacks.
 No third-party photos, training weights, or personal information are shipped.
+
+### Protect the frozen replay from resized copies
+
+The packer also checks a 64-bit grayscale difference hash against the seven
+existing replay assets and the two reserved ARGus originals. The fingerprints
+were computed from the SHA-256–verified inputs, not supplied by the incoming
+manifest. A distance of at most three bits aborts real intake, including an
+intake-only audit, regardless of how the reviewer renamed or grouped the
+candidate file. The two exact ARGus originals may enter only their reserved
+test group; altered lookalikes are excluded from all splits. No source images
+are bundled with the fingerprint blocklist.
+
+This conservative screening catches common recompression and resize operations
+but does not prove scene independence. It may flag visually similar unrelated
+images and can miss crops, flips, and other substantial changes. Keep
+source-asset and site grouping, and compare sources manually before training.

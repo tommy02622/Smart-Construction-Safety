@@ -32,6 +32,14 @@ ARGUS_TEST_ONLY = {
     '43316cfa691a6eb1eaea2488a537550bf25dac9790f688bf765b48da1f8eb786',
 }
 ARGUS_TEST_GROUP = 'argus-all-sites-conservative-holdout'
+# 64-bit grayscale dHashes derived from the independently verified source bytes.
+# Unlike the exact SHA set, these catch typical lossless re-encodes and resizes.
+FROZEN_VISUAL = (0x33327676666ee673, 0x446673793d9e8fc7, 0x272600e121a5cd18,
+                 0xd8723e1137193834, 0xa888cd8d9d9c1616, 0xc4cdcd95a19999e9,
+                 0xf0f0f3f3727370f0)
+ARGUS_VISUAL = (0x400000f078606068, 0xa8a82a0600062660)
+NEAR_BITS = 3
+
 MAX_INPUT_BYTES = 25 * 1024 * 1024
 
 
@@ -69,6 +77,17 @@ def checked_media(root, row, cv, np):
     compact = cv.resize(gray, (9, 8), interpolation=cv.INTER_AREA)
     dhash = int.from_bytes(np.packbits(compact[:, 1:] > compact[:, :-1]).tobytes(), 'big')
     return path, ext, dhash
+
+
+def visually_close(a, b):
+    return (a ^ b).bit_count() <= NEAR_BITS
+
+
+def exclude_frozen_derivatives(digest, dhash):
+    if any(visually_close(dhash, frozen) for frozen in FROZEN_VISUAL):
+        raise ValueError('possible derivative of existing frozen opening benchmark')
+    if digest not in ARGUS_TEST_ONLY and any(visually_close(dhash, frozen) for frozen in ARGUS_VISUAL):
+        raise ValueError('possible ARGus holdout derivative; use only the exact reserved originals')
 
 
 def prepare(manifest, root, *, synthetic_smoke=False, intake_only=False):
@@ -110,7 +129,9 @@ def prepare(manifest, root, *, synthetic_smoke=False, intake_only=False):
             raise ValueError('review every image with exhaustive boxes; empty means reviewed negative')
         lines = [yolo_line(box) for box in row['boxes']]
         source, ext, dhash = checked_media(root, row, cv, np)
-        if any((other['dhash'] ^ dhash).bit_count() <= 3
+        if not synthetic_smoke:
+            exclude_frozen_derivatives(digest, dhash)
+        if any(visually_close(other['dhash'], dhash)
                for name, records in groups.items() if name != split for other in records):
             raise ValueError('possible near-duplicate across partitions; review scene grouping')
         groups[split].append(dict(id=key, site=site, source=source, ext=ext, lines=lines,

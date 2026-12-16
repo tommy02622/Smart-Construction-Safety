@@ -7,7 +7,8 @@ import unittest
 import cv2 as cv
 import numpy as np
 
-from src.prepare_opening_training import ARGUS_TEST_ONLY, emit, FROZEN, prepare
+from src.prepare_opening_training import (ARGUS_TEST_ONLY, ARGUS_VISUAL, emit, exclude_frozen_derivatives,
+                                          FROZEN, FROZEN_VISUAL, prepare)
 
 
 class OpeningPackTests(unittest.TestCase):
@@ -77,6 +78,33 @@ class OpeningPackTests(unittest.TestCase):
                 row['split'], row['site'] = split, 'invented-argus-site'
                 with self.assertRaisesRegex(ValueError, 'single reserved test group'):
                     prepare(self.manifest, self.root, synthetic_smoke=True)
+
+    def test_reencoded_frozen_sources_remain_forbidden(self):
+        self.assertEqual(len(FROZEN_VISUAL), len(FROZEN))
+        for fingerprint in FROZEN_VISUAL:
+            for delta in (0, 1, 7):
+                with self.subTest(fingerprint=fingerprint, delta=delta):
+                    with self.assertRaisesRegex(ValueError, 'existing frozen'):
+                        exclude_frozen_derivatives('0' * 64, fingerprint ^ delta)
+
+    def test_argus_near_duplicates_require_exact_reserved_original(self):
+        self.assertEqual(len(ARGUS_VISUAL), len(ARGUS_TEST_ONLY))
+        for fingerprint in ARGUS_VISUAL:
+            with self.assertRaisesRegex(ValueError, 'ARGus holdout derivative'):
+                exclude_frozen_derivatives('0' * 64, fingerprint ^ 1)
+        # Exact originals remain eligible only via the existing site/split guard.
+        for digest, fingerprint in zip(sorted(ARGUS_TEST_ONLY), ARGUS_VISUAL, strict=True):
+            exclude_frozen_derivatives(digest, fingerprint)
+
+    def test_real_manifest_enforces_visual_guard_even_in_intake_only(self):
+        from unittest.mock import patch
+        row = self.manifest['images'][0]
+        row.update(license='owner-authorized')
+        only = dict(schema_version=1, images=[row])
+        with patch('src.prepare_opening_training.checked_media',
+                   return_value=(self.root / row['file'], '.png', FROZEN_VISUAL[0])):
+            with self.assertRaisesRegex(ValueError, 'existing frozen'):
+                prepare(only, self.root, intake_only=True)
 
     def test_no_synthetic_or_unverified_inputs_in_real_packet(self):
         with self.assertRaisesRegex(ValueError, 'synthetic'):
