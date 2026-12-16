@@ -65,15 +65,7 @@ def score_frame(truth, predictions):
     return dict(tp=tp, fp=fp, fn=int(truth is not None and not tp))
 
 
-def compare(archive, candidate, positive, negative):
-    import cv2
-    import onnxruntime as ort
-
-    label_path = Path(__file__).resolve().parents[1]/'docs'/'excavator_recovery_labels.json'
-    blob = label_path.read_bytes()
-    if hashlib.sha256(blob).hexdigest() != LABEL_SHA:
-        raise ValueError('frozen annotation SHA-256 mismatch')
-    labels = json.loads(blob)
+def open_pair(archive, candidate, ort):
     old, old_in, old_out = open_model(archive, ort, 2)
     payload = candidate.read_bytes()
     if hashlib.sha256(payload).hexdigest() != MODEL_SHA:
@@ -87,20 +79,39 @@ def compare(archive, candidate, positive, negative):
             or ni[0].type != 'tensor(float)' or no[0].shape != [1,18,8400]
             or meta.get(8) != 'excavator'):
         raise ValueError('unknown candidate signature')
+    return old, old_in, old_out, new, ni[0].name, no[0].name
+
+
+def predict_pair(frame, pair, cv2):
+    old, old_in, old_out, new, new_in, new_out = pair
+    batch, geo = tensor(frame, cv2)
+    old_raw, = old.run([old_out], {old_in: batch})
+    old_boxes = [dict(score=s, xyxy=normalized(b, geo))
+                 for b, s, _ in excavator_candidates(old_raw, ARCHIVED_SCORE)]
+    old_boxes = [d for d in old_boxes if d['xyxy'][0] < d['xyxy'][2]
+                 and d['xyxy'][1] < d['xyxy'][3]]
+    batch, geometry = preprocessing(frame)
+    new_raw, = new.run([new_out], {new_in: batch})
+    new_boxes = decode(new_raw, geometry, classes=EXCAVATOR)
+    return old_boxes, new_boxes, geo
+
+
+def compare(archive, candidate, positive, negative):
+    import cv2
+    import onnxruntime as ort
+
+    label_path = Path(__file__).resolve().parents[1]/'docs'/'excavator_recovery_labels.json'
+    blob = label_path.read_bytes()
+    if hashlib.sha256(blob).hexdigest() != LABEL_SHA:
+        raise ValueError('frozen annotation SHA-256 mismatch')
+    labels = json.loads(blob)
+    pair = open_pair(archive, candidate, ort)
     rows = []
     for label, media in (('positive', positive), ('negative', negative)):
         source = labels[label]
         requested = {int(i): box for i, box in source['frames'].items()}
         for i, frame in pick_frames(media, source['sha256'], requested).items():
-            batch, geo = tensor(frame, cv2)
-            old_raw, = old.run([old_out], {old_in: batch})
-            old_boxes = [dict(score=s, xyxy=normalized(b, geo))
-                         for b, s, _ in excavator_candidates(old_raw, ARCHIVED_SCORE)]
-            old_boxes = [d for d in old_boxes if d['xyxy'][0] < d['xyxy'][2]
-                         and d['xyxy'][1] < d['xyxy'][3]]
-            batch, geometry = preprocessing(frame)
-            new_raw, = new.run([no[0].name], {ni[0].name: batch})
-            new_boxes = decode(new_raw, geometry, classes=EXCAVATOR)
+            old_boxes, new_boxes, geo = predict_pair(frame, pair, cv2)
             truth = normalized(requested[i], geo) if requested[i] is not None else None
             rows.append(dict(scene=label, frame=i, source_sha256=source['sha256'],
                              archived=dict(counts=score_frame(truth,old_boxes), detections=old_boxes),

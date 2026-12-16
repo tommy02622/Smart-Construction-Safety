@@ -1,0 +1,16 @@
+{
+  "schema": "fixed-excavator-boxes-v1",
+  "source": "https://commons.wikimedia.org/w/index.php?title=File:Excavators_-_Kanagawa_-_2026_Jan_16.webm&oldid=1236930715",
+  "author": "Nesnad",
+  "license": "CC BY 4.0",
+  "sha256": "f5934dae66644f2e563598b6f9fc55126cbd7acc301163d1ab1a9fe170036c26",
+  "coordinate_space": "480x270 proportional preview, xyxy; 1-based software-decoded frame ordinals",
+  "frames": {
+    "1": {"stratum":"near_pair","targets":[[62,12,228,83],[85,47,365,195]],"ignore":[]},
+    "121": {"stratum":"near_pair","targets":[[58,79,254,167],[132,95,379,247]],"ignore":[]},
+    "241": {"stratum":"near_pair","targets":[[80,70,272,155],[149,89,348,258]],"ignore":[]},
+    "361": {"stratum":"far_single","targets":[[117,43,230,130]],"ignore":[[216,243,297,270]]},
+    "601": {"stratum":"far_single","targets":[[74,23,219,121]],"ignore":[[219,244,301,270]]},
+    "961": {"stratum":"far_single","targets":[[189,77,270,145]],"ignore":[[229,221,301,270]]}
+  }
+}
