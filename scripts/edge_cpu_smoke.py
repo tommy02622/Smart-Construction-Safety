@@ -18,13 +18,20 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def infer(*args):
+def invoke(*args):
     cmd = [sys.executable, str(ROOT / 'src' / 'infer_onnx.py'), '--model',
            str(ROOT / 'models' / 'best.onnx'), '--threads', '2', *map(str, args)]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=180)
+    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=180)
+
+
+def checked(proc):
     if proc.returncode:
         raise ValueError(f'inference exited {proc.returncode}: {proc.stderr.strip()}')
     return [json.loads(line) for line in proc.stdout.splitlines()]
+
+
+def infer(*args):
+    return checked(invoke(*args))
 
 
 def check_rows(rows, prefix, count, media=None):
@@ -72,8 +79,27 @@ def main():
 
             check_rows(infer('--smoke'), 'frame', 1)
             check_rows(infer('--input', image, '--frame-prefix', 'jpeg'), 'jpeg', 1, image)
-            check_rows(infer('--input', video, '--frame-prefix', 'mjpeg', '--max-frames', 4),
-                       'mjpeg', 3, video)
+            video_args = ('--input', video, '--frame-prefix', 'mjpeg', '--max-frames', 4)
+            plain = invoke(*video_args)
+            timed = invoke(*video_args, '--require-frames', 3, '--timing')
+            check_rows(checked(timed), 'mjpeg', 3, video)
+            require(checked(plain) == checked(timed) and plain.stdout == timed.stdout,
+                    'opt-in timing changed the prediction trace')
+            rows = [json.loads(line.removeprefix('edge_cpu_timing '))
+                    for line in timed.stderr.splitlines() if line.startswith('edge_cpu_timing ')]
+            require(len(rows) == 1, 'expected one timing record on stderr')
+            timing = rows[0]
+            require(timing['schema'] == 'edge_cpu_replay_timing_v1' and timing['frames'] == 3
+                    and timing['model_sha256'] == MODEL_SHA and timing['threads'] == 2
+                    and timing['source_sha256'] == hashlib.sha256(video.read_bytes()).hexdigest()
+                    and 0 < timing['forward_p50_ms'] <= timing['forward_p95_ms']
+                    and timing['load_seconds'] > 0 and timing['replay_fps'] > 0,
+                    'invalid replay timing')
+            short = invoke(*video_args, '--require-frames', 4, '--timing')
+            require(short.returncode == 2 and not short.stdout
+                    and 'decoded 3 frames; required at least 4' in short.stderr
+                    and 'edge_cpu_timing ' not in short.stderr,
+                    'short replay must fail without a prediction trace or timing report')
         print(json.dumps({
             'status': 'ok', 'os': platform.system(), 'arch': machine,
             'python': platform.python_version(), 'numpy': np.__version__, 'opencv': cv2.__version__,

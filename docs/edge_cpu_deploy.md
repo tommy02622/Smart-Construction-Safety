@@ -45,12 +45,24 @@ JPEG 및 영상 출력의 입력 해시와 프레임 순서까지 검사합니�
 
 ```bash
 .venv-edge/bin/python src/infer_onnx.py --input /path/to/authorized.mp4 \
-  --frame-prefix pi-test --max-frames 10 --threads 2 > pi-test.jsonl
+  --frame-prefix pi-test --max-frames 120 --require-frames 120 --threads 2 --timing \
+  > pi-test.jsonl 2> pi-test.stderr
+grep '^edge_cpu_timing ' pi-test.stderr
 ```
 
-실제 보드 검증에는 모델명·OS·Python·패키지 버전, 스모크 JSON, 실제 재생의 처리 프레임과
-처리 시간을 남기세요. 위 테스트는 카메라, 장시간 열 제한, AV1, 알림, 정확도 또는 안전성을
-검증하지 않습니다.
+최소 120프레임인 사용 허가 영상으로 실행하세요. 짧은 영상을 쓸 때는 두 프레임 수를 함께
+줄이세요. 지정한 프레임 수보다 적게 디코딩되면 종료 코드 2이며 예측과 측정값을 내보내지
+않습니다. 타이밍 JSON은 stderr에만 기록되므로 기존 예측 JSONL 형식은 바뀌지 않습니다.
+
+- `replay_fps`: 로컬 파일 디코딩, 전·후처리, ONNX CPU 추론, JSON 임시 버퍼 기록을
+  포함한 처리량입니다. 모델 로드, 양쪽 입력 해시 검사, stdout 출력은 제외합니다.
+- `forward_p50_ms` / `forward_p95_ms`: ONNX 실행 시간 분포입니다. 첫 프레임도 포함합니다.
+  `load_seconds`는 모델 읽기·해시 검사·세션 초기화 시간입니다.
+- 동일한 영상 해시·프레임 수로 2회 이상 측정하고, 보드 모델명과 OS 이미지를 함께 기록하세요.
+  예: Linux 보드에서 `tr -d '\0' < /proc/device-tree/model`로 모델 확인.
+  가상머신이나 클라우드 ARM64에서 얻은 수치를 Raspberry Pi의 결과로 표기하지 않습니다.
+
+이 절차는 카메라, 장시간 열 제한, AV1, 알림, 정확도 또는 안전성을 검증하지 않습니다.
 
 ## RKNN은 이 패키지와 별개
 

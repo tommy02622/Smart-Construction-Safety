@@ -2,10 +2,12 @@
 import argparse
 import hashlib
 import json
+import platform
 import shutil
 from pathlib import Path
 import sys
 from tempfile import SpooledTemporaryFile
+from time import perf_counter
 
 import numpy as np
 
@@ -181,6 +183,10 @@ def run(argv=None):
     group.add_argument('--smoke', action='store_true', help='run one synthetic blank frame')
     parser.add_argument('--frame-prefix', default='frame')
     parser.add_argument('--max-frames', type=int, default=300)
+    parser.add_argument('--require-frames', type=int, default=1,
+                        help='fail without emitting a trace if fewer frames decode')
+    parser.add_argument('--timing', action='store_true',
+                        help='emit separate CPU replay timing JSON on stderr')
     parser.add_argument('--threads', type=int, default=2)
     parser.add_argument('--structural-score', type=float, default=.25)
     parser.add_argument('--fall-score', type=float, default=.35)
@@ -194,18 +200,30 @@ def run(argv=None):
         parser.error('score thresholds must be in (0, 1]')
     if min(args.max_frames, args.threads, args.fall_frames) < 1 or not args.frame_prefix.strip():
         parser.error('counts must be positive and frame-prefix must not be empty')
+    if not 1 <= args.require_frames <= args.max_frames:
+        parser.error('require-frames must be in [1, max-frames]')
+    if args.smoke and args.require_frames != 1:
+        parser.error('synthetic smoke can only provide one frame')
     import cv2
     import onnxruntime as ort
 
+    load_start = perf_counter()
     model, input_name, output_name = open_model(args.model, ort, args.threads)
+    load_seconds = perf_counter() - load_start
+    forward_ms = []
     tracker = FallConfirmation(args.fall_frames)
     source = None if args.smoke else media_sha256(args.input)
     count = 0
     # Keep incomplete or changed-source traces out of stdout.
     with SpooledTemporaryFile(max_size=2 * 1024 * 1024, mode='w+t', encoding='utf-8') as output:
+        replay_start = perf_counter()
         for count, frame in enumerate(read_frames(args.input, args.smoke, cv2, args.max_frames), 1):
             data, geometry = tensor(frame, cv2)
+            if args.timing:
+                start = perf_counter()
             raw, = model.run([output_name], {input_name: data})
+            if args.timing:
+                forward_ms.append((perf_counter() - start) * 1000)
             detections = boxes_from_output(raw, geometry, args.structural_score, args.fall_score,
                                            include_people=args.compare_aspect_fall or args.count_people)
             row = {'frame': f'{args.frame_prefix}/{count:06d}',
@@ -220,13 +238,28 @@ def run(argv=None):
             if source is not None:
                 row.update(source_sha256=source, source_frame=count, model_sha256=ARCHIVE_SHA256)
             print(json.dumps(row, allow_nan=False), file=output)
+        replay_seconds = perf_counter() - replay_start
         if count == 0:
             raise ValueError('no decodable input frames')
+        if count < args.require_frames:
+            raise ValueError(f'decoded {count} frames; required at least {args.require_frames}')
         if source is not None and source != media_sha256(args.input):
             raise ValueError('source changed during inference; discard the trace')
         output.seek(0)
         shutil.copyfileobj(output, sys.stdout)
     print(f'processed {count} frame(s) on CPU', file=sys.stderr)
+    if args.timing:
+        p50, p95 = np.percentile(forward_ms, [50, 95])
+        report = dict(schema='edge_cpu_replay_timing_v1', frames=count,
+                      source_sha256=source, model_sha256=ARCHIVE_SHA256,
+                      os=platform.system(), arch=platform.machine(),
+                      python=platform.python_version(), onnxruntime=ort.__version__,
+                      numpy=np.__version__, opencv=cv2.__version__, threads=args.threads,
+                      load_seconds=load_seconds, replay_seconds=replay_seconds,
+                      replay_fps=count / replay_seconds,
+                      forward_p50_ms=float(p50), forward_p95_ms=float(p95))
+        print('edge_cpu_timing ' + json.dumps(report, allow_nan=False, sort_keys=True),
+              file=sys.stderr)
     return 0
 
 
