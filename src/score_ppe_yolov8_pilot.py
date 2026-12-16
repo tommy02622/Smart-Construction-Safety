@@ -39,7 +39,8 @@ def preprocessing(bgr):
     return tensor, (width, height, scale, x, y)
 
 
-def decode(output, geometry):
+def decode(output, geometry, *, classes=None):
+    classes = NAMES if classes is None else classes
     if output.shape != (1, 18, 8400) or not np.isfinite(output).all():
         raise ValueError('unexpected ONNX output')
     rows = output[0].T
@@ -49,7 +50,7 @@ def decode(output, geometry):
     width, height, scale, dx, dy = geometry
     names = prob.argmax(axis=1)
     scores = prob.max(axis=1)
-    candidates = np.flatnonzero((scores >= SCORE) & np.isin(names, list(NAMES)))
+    candidates = np.flatnonzero((scores >= SCORE) & np.isin(names, list(classes)))
     candidates = candidates[np.argsort(-scores[candidates], kind='stable')]
     kept = {}
     results = []
@@ -64,7 +65,7 @@ def decode(output, geometry):
         kept[cls].append(raw)
         box = np.clip(raw / [width, height, width, height], 0, 1).tolist()
         if box[0] < box[2] and box[1] < box[3]:
-            results.append(dict(label=NAMES[cls], score=float(scores[idx]), xyxy=box))
+            results.append(dict(label=classes[cls], score=float(scores[idx]), xyxy=box))
     return results
 
 
