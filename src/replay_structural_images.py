@@ -16,11 +16,18 @@ else:
     import infer_onnx as inference
 
 
+def valid_box(box):
+    return (isinstance(box, list) and len(box) == 4 and
+            all(evaluation.unit(x) for x in box) and box[0] < box[2] and box[1] < box[3])
+
+
 def freeze(entries):
     identifiers, digests, filenames = set(), set(), set()
     if not isinstance(entries, list) or not entries:
         raise ValueError('expected a nonempty photo list')
     for row in entries:
+        if not isinstance(row, dict):
+            raise ValueError('expected a photo entry object')
         key, name, digest, scene = (row[k] for k in ('id', 'file', 'sha256', 'scene'))
         if (not re.fullmatch(r'[A-Za-z0-9_-]+', key)
                 or not re.fullmatch(r'[A-Za-z0-9_.-]+\.(png|jpg|jpeg)', name)
@@ -35,14 +42,16 @@ def freeze(entries):
         status = row['review']
         boxes = row.get('boxes')
         if status == 'boxes':
-            if not isinstance(boxes, list) or any(
-                not isinstance(b, list) or len(b) != 4 or
-                not all(evaluation.unit(x) for x in b) or not (b[0] < b[2] and b[1] < b[3])
-                for b in boxes
-            ):
+            if not isinstance(boxes, list) or not all(valid_box(b) for b in boxes):
                 raise ValueError('boxes must be exhaustive normalized positive-area annotations')
+        elif status == 'region':
+            if (boxes is not None or not valid_box(row.get('roi')) or
+                    row.get('expected') not in ('present', 'absent')):
+                raise ValueError('region needs a normalized box and present/absent expectation')
         elif status != 'present_only' or boxes is not None:
-            raise ValueError('expected boxes or a separate present_only entry')
+            raise ValueError('expected boxes, region or a separate present_only entry')
+        if status != 'region' and ('roi' in row or 'expected' in row):
+            raise ValueError('roi and expected are only valid for region entries')
 
 
 def checked_image(root, entry, cv2):
@@ -73,6 +82,12 @@ def checked_hits(hits, class_id):
     return result
 
 
+def inside_fraction(box, roi):
+    overlap_w = max(0, min(box[2], roi[2]) - max(box[0], roi[0]))
+    overlap_h = max(0, min(box[3], roi[3]) - max(box[1], roi[1]))
+    return overlap_w * overlap_h / ((box[2] - box[0]) * (box[3] - box[1]))
+
+
 def evaluate_manifest(manifest, images, cv2, predict):
     entries, cls = manifest['images'], manifest['class_id']
     freeze(entries)
@@ -81,7 +96,7 @@ def evaluate_manifest(manifest, images, cv2, predict):
     threshold, overlap = manifest['score'], manifest['iou']
     if not all(evaluation.unit(x) and x > 0 for x in (threshold, overlap)):
         raise ValueError('threshold and IoU must be in (0, 1]')
-    truth, predictions, reports = {}, {}, {}
+    truth, predictions, reports, probes = {}, {}, {}, {}
     for entry in entries:
         key = entry['id']
         hits = checked_hits(predict(checked_image(images, entry, cv2), threshold), cls)
@@ -93,16 +108,31 @@ def evaluate_manifest(manifest, images, cv2, predict):
             truth[key], predictions[key] = labeled, expected
             summary = evaluation.evaluate({key: labeled}, {key: expected}, overlap, threshold)
             reports[key]['metrics'] = summary['classes'][evaluation.HAZARDS[cls]]
+        elif entry['review'] == 'region':
+            roi, expectation = entry['roi'], entry['expected']
+            localized = sum(score >= threshold and inside_fraction(b, roi) >= .5 for b, score in hits)
+            probe = dict(roi=roi, expected=expectation, localized_count=localized,
+                         observed='present' if localized else 'absent')
+            probes[key] = probe
+            reports[key]['probe'] = probe
         else:
             reports[key]['target_output_present'] = any(score >= threshold for _, score in hits)
-    if not truth:
-        raise ValueError('at least one box-scored photo required')
-    summary = evaluation.evaluate(truth, predictions, overlap, threshold)
-    return dict(schema_version=1, class_id=cls, class_name=evaluation.HAZARDS[cls],
-                model_sha256=inference.ARCHIVE_SHA256,
-                score=threshold, iou=overlap, scored_images=len(truth),
-                presence_only_images=len(entries) - len(truth),
-                metrics=summary['classes'][evaluation.HAZARDS[cls]], images=reports)
+    if not truth and not probes:
+        raise ValueError('at least one box-scored photo or region probe required')
+    summary = evaluation.evaluate(truth, predictions, overlap, threshold) if truth else None
+    report = dict(schema_version=1 if not probes else 2, class_id=cls, class_name=evaluation.HAZARDS[cls],
+                  model_sha256=inference.ARCHIVE_SHA256,
+                  score=threshold, iou=overlap, scored_images=len(truth),
+                  presence_only_images=len(entries) - len(truth) - len(probes),
+                  metrics=summary['classes'][evaluation.HAZARDS[cls]] if summary else None,
+                  images=reports)
+    if probes:
+        report['regional_probes'] = {
+            kind: dict(expected=sum(p['expected'] == kind for p in probes.values()),
+                       matching=sum(p['expected'] == p['observed'] == kind for p in probes.values()))
+            for kind in ('present', 'absent')
+        }
+    return report
 
 
 def main(argv=None):

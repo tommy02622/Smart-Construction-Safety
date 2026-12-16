@@ -75,3 +75,51 @@ class StructuralReplayTests(unittest.TestCase):
         (self.root / 'open.png').symlink_to(outside)
         with self.assertRaisesRegex(ValueError, 'escapes'):
             evaluate_manifest(self.manifest, self.root, self.cv2, Mock())
+
+    def as_region(self, index, expectation):
+        row = self.images[index]
+        row.pop('boxes', None)
+        row.update(review='region', roi=[.25, .25, .75, .75], expected=expectation)
+        return row
+
+    def test_region_only_never_reports_box_precision_or_recall(self):
+        first, second = self.as_region(0, 'present'), self.as_region(1, 'absent')
+        self.manifest['images'] = [first, second]
+        inner = dict(class_id=15, xyxy=[.3, .3, .5, .5], score=.8)
+        outer = dict(class_id=15, xyxy=[0, 0, 1, 1], score=.8)
+        wrong = dict(class_id=14, xyxy=[.3, .3, .5, .5], score=.9)
+        low = dict(class_id=15, xyxy=[.3, .3, .5, .5], score=.24)
+        report = evaluate_manifest(self.manifest, self.root, self.cv2, Mock(side_effect=[
+            [inner], [outer, wrong, low],
+        ]))
+        self.assertEqual(report['schema_version'], 2)
+        self.assertIsNone(report['metrics'])
+        self.assertEqual(report['scored_images'], 0)
+        self.assertEqual(report['presence_only_images'], 0)
+        self.assertEqual(report['regional_probes'], {
+            'present': dict(expected=1, matching=1), 'absent': dict(expected=1, matching=1),
+        })
+        self.assertEqual(report['images']['closed']['probe']['localized_count'], 0)
+
+    def test_mixed_manifest_keeps_boxes_and_regional_misses_separate(self):
+        self.as_region(2, 'present')
+        single = dict(class_id=15, xyxy=[0, 0, .8, .8], score=.8)
+        report = evaluate_manifest(self.manifest, self.root, self.cv2,
+                                   Mock(side_effect=[[single], [], []]))
+        self.assertEqual(report['metrics']['tp'], 1)
+        self.assertEqual(report['metrics']['fn'], 0)
+        self.assertEqual(report['regional_probes']['present'], dict(expected=1, matching=0))
+
+    def test_region_requires_explicit_expected_state_and_valid_coordinates(self):
+        row = self.as_region(0, 'unknown')
+        with self.assertRaisesRegex(ValueError, 'present/absent'):
+            freeze([row])
+        row.update(expected='present', roi=[.25, .25, .20, .75])
+        with self.assertRaisesRegex(ValueError, 'normalized box'):
+            freeze([row])
+
+    def test_region_fields_cannot_be_ignored_on_box_entry(self):
+        row = self.images[0]
+        row['roi'] = [.2, .2, .8, .8]
+        with self.assertRaisesRegex(ValueError, 'only valid for region'):
+            freeze([row])

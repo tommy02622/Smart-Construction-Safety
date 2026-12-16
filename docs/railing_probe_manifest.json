@@ -1,0 +1,34 @@
+{
+  "class_id": 11,
+  "score": 0.25,
+  "iou": 0.50,
+  "images": [
+    {
+      "id": "wa-face-exposed-roof-edge",
+      "file": "wa-roof-006.jpg",
+      "sha256": "2b6d4a0b3096b54770c2537293b97b546d06fb71c6194b39eb81392138b36fd6",
+      "scene": "WA FACE 71-203-2021s photo 2; bare upper roof eave only",
+      "review": "region",
+      "roi": [0.02, 0.075, 0.92, 0.30],
+      "expected": "present"
+    },
+    {
+      "id": "usace-roof-guardrail",
+      "file": "usace-roof.jpg",
+      "sha256": "5364ca16f937a760f4fc5de46fe33f6715123ce6d9fc9806846312bd7e4a797d",
+      "scene": "Vicenza roof repair; installed rails on both roof lines",
+      "review": "region",
+      "roi": [0.015, 0.15, 0.985, 0.64],
+      "expected": "absent"
+    },
+    {
+      "id": "osha-opening-guardrail",
+      "file": "osha-000.jpg",
+      "sha256": "cef5348f638d6241a93d181a8a73525436f483cc679119ce289da97d3bfe2e18",
+      "scene": "OSHA 3146 PDF page 12; protected wooden guardrail at foreground opening",
+      "review": "region",
+      "roi": [0.02, 0.31, 0.93, 0.94],
+      "expected": "absent"
+    }
+  ]
+}
