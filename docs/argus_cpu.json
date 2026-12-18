@@ -1,0 +1,163 @@
+{
+  "baseline": {
+    "schema_version": 1,
+    "class_id": 15,
+    "class_name": "opening_hole",
+    "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "score": 0.25,
+    "iou": 0.5,
+    "scored_images": 2,
+    "presence_only_images": 0,
+    "metrics": {
+      "class_id": 15,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "images": {
+      "argus-open": {
+        "scene": "ARGus single test group, visible rim, manual box",
+        "source_sha256": "43316cfa691a6eb1eaea2488a537550bf25dac9790f688bf765b48da1f8eb786",
+        "review": "boxes",
+        "predictions": [],
+        "metrics": {
+          "class_id": 15,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "support": 1,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "argus-covered": {
+        "scene": "ARGus single test group, covered control",
+        "source_sha256": "0b6ee85f2afac88b6bbcfc02a08bf32270d13b4264d0b3aa32bca1cd186e8fe9",
+        "review": "boxes",
+        "predictions": [
+          {
+            "xyxy": [
+              0.7164317607879639,
+              0.3875052134195964,
+              0.9988809585571289,
+              0.9989705403645833
+            ],
+            "score": 0.5023750066757202
+          }
+        ],
+        "metrics": {
+          "class_id": 15,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "support": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      }
+    }
+  },
+  "two_view": {
+    "schema_version": 1,
+    "class_id": 15,
+    "class_name": "opening_hole",
+    "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "score": 0.25,
+    "iou": 0.5,
+    "scored_images": 2,
+    "presence_only_images": 0,
+    "metrics": {
+      "class_id": 15,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "support": 1,
+      "precision": null,
+      "recall": 0.0
+    },
+    "images": {
+      "argus-open": {
+        "scene": "ARGus single test group, visible rim, manual box",
+        "source_sha256": "43316cfa691a6eb1eaea2488a537550bf25dac9790f688bf765b48da1f8eb786",
+        "review": "boxes",
+        "predictions": [],
+        "metrics": {
+          "class_id": 15,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "support": 1,
+          "precision": null,
+          "recall": 0.0
+        },
+        "diagnostics": {
+          "max_class15_raw": 0.05520963668823242,
+          "max_class15_mirror": 0.26172658801078796,
+          "review": [
+            {
+              "class_id": 15,
+              "xyxy": [
+                0.4165259838104248,
+                0.6083967208862304,
+                0.7668826580047607,
+                0.8427357355753581
+              ],
+              "score": 0.26172658801078796,
+              "winner": 14,
+              "winner_score": 0.2704256772994995,
+              "reason": "cover_near_tie",
+              "view": "mirror"
+            }
+          ],
+          "state": "review",
+          "review_iou_per_target": [
+            0.9457767845371844
+          ]
+        }
+      },
+      "argus-covered": {
+        "scene": "ARGus single test group, covered control",
+        "source_sha256": "0b6ee85f2afac88b6bbcfc02a08bf32270d13b4264d0b3aa32bca1cd186e8fe9",
+        "review": "boxes",
+        "predictions": [],
+        "metrics": {
+          "class_id": 15,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null
+        },
+        "diagnostics": {
+          "max_class15_raw": 0.5023750066757202,
+          "max_class15_mirror": 0.4071131944656372,
+          "review": [
+            {
+              "class_id": 15,
+              "xyxy": [
+                0.7164317607879639,
+                0.3875052134195964,
+                0.9988809585571289,
+                0.9989705403645833
+              ],
+              "score": 0.5023750066757202,
+              "reason": "cover_conflict"
+            }
+          ],
+          "state": "review",
+          "review_iou_per_target": []
+        }
+      }
+    }
+  },
+  "runtime": {
+    "ort": "1.23.2",
+    "threads": 2,
+    "forward_passes": 4,
+    "forward_ms_mean": 442.4
+  }
+}

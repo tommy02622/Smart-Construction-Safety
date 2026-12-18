@@ -1,5 +1,9 @@
 # Smart Construction Safety
 
+**검출 실패 분석 · PC CPU 실험**  [재현 가이드](docs/opening_review_ko.md) · [실측 JSON](docs/argus_cpu.json) · [영상 검토 목록](docs/opening_queue.json)
+
+덮개와 개구부가 경쟁할 때 최고 점수만 남기면 어떤 정보가 사라질까? 보관된 ONNX의 클래스별 출력을 추적하고 검토용 박스를 분리했다. 독립 현장 재검증 전까지 기본 추론과 가중치를 유지한다.
+
 YOLOv8 기반 건설 현장 위험 요소 탐지 프로젝트입니다. 산업 현장 이미지와 영상에서 개구부, 불량 덮개, 작업자 및 중장비 주변 상황을 확인하는 PC용 탐지 프로그램을 구현했습니다.
 
 2025 탄소중립 INNOVATION ACADEMY 5기 최우수상 수상작입니다.

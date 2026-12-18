@@ -1,0 +1,30 @@
+{
+  "class_id": 15,
+  "score": 0.25,
+  "iou": 0.5,
+  "images": [
+    {
+      "id": "argus-open",
+      "file": "img_0147.jpg",
+      "sha256": "43316cfa691a6eb1eaea2488a537550bf25dac9790f688bf765b48da1f8eb786",
+      "scene": "ARGus single test group, visible rim, manual box",
+      "review": "boxes",
+      "boxes": [
+        [
+          0.409,
+          0.603,
+          0.77,
+          0.842
+        ]
+      ]
+    },
+    {
+      "id": "argus-covered",
+      "file": "img_0002.jpg",
+      "sha256": "0b6ee85f2afac88b6bbcfc02a08bf32270d13b4264d0b3aa32bca1cd186e8fe9",
+      "scene": "ARGus single test group, covered control",
+      "review": "boxes",
+      "boxes": []
+    }
+  ]
+}

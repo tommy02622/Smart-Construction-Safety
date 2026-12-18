@@ -52,7 +52,8 @@ def archived_box_pixels(xywh):
                             coords[:, :2] + coords[:, 2:] / 2))
 
 
-def boxes_from_output(raw, geometry, structural, fall, iou=.45, *, include_people=False):
+def boxes_from_output(raw, geometry, structural, fall, iou=.45, *, include_people=False,
+                      include_covers=False):
     """Decode raw YOLOv8-seg output, using box scores but not mask prototypes."""
     if raw.shape != (1, 4 + CLASS_COUNT + 32, 8400) or not np.isfinite(raw).all():
         raise ValueError(f'unexpected or non-finite detection tensor: {raw.shape}')
@@ -64,7 +65,7 @@ def boxes_from_output(raw, geometry, structural, fall, iou=.45, *, include_peopl
     scores = probs.max(axis=1)
     left, top, sw, sh = geometry
     result = []
-    for cls in CLASS_IDS + (PEOPLE if include_people else ()):
+    for cls in CLASS_IDS + (PEOPLE if include_people else ()) + ((12,) if include_covers else ()):
         threshold = ASPECT_CONFIDENCE if cls in PEOPLE else fall if cls == 17 else structural
         ranked = np.flatnonzero((labels == cls) & (scores >= threshold))
         ranked = ranked[np.argsort(-scores[ranked], kind='stable')[:1000]]
