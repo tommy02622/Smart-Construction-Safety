@@ -1,0 +1,1689 @@
+{
+  "earth-results": {
+    "archive": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "model": "e54b7d1fcfe0ed0f404ffd1b377a2d6e8261c98c51018338a78e08f0c69a1c02",
+    "nms": 0.45,
+    "iou": 0.5,
+    "zone": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.9
+      ],
+      [
+        0.25,
+        0.9
+      ]
+    ],
+    "results": {
+      "test": {
+        "images": 34,
+        "excavator": {
+          "before": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.66667,
+            "recall": 0.33333,
+            "f1": 0.44444,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 8,
+            "fp": 3,
+            "fn": 4,
+            "precision": 0.72727,
+            "recall": 0.66667,
+            "f1": 0.69565,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.88889,
+            "f1": 0.84211,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "extra": {
+        "images": 67,
+        "excavator": {
+          "before": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 17,
+            "precision": 0.85714,
+            "recall": 0.26087,
+            "f1": 0.4,
+            "small": 1,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 8,
+            "precision": 1.0,
+            "recall": 0.65217,
+            "f1": 0.78947,
+            "small": 1,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 13,
+            "precision": 0.44444,
+            "recall": 0.23529,
+            "f1": 0.30769,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 12,
+            "fp": 12,
+            "fn": 5,
+            "precision": 0.5,
+            "recall": 0.70588,
+            "f1": 0.58537,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.83333,
+            "recall": 0.83333,
+            "f1": 0.83333,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "val": {
+        "images": 57,
+        "excavator": {
+          "before": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.4,
+            "recall": 0.66667,
+            "f1": 0.5,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.5,
+            "recall": 0.66667,
+            "f1": 0.57143,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 5,
+            "fp": 8,
+            "fn": 3,
+            "precision": 0.38462,
+            "recall": 0.625,
+            "f1": 0.47619,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9,
+            "recall": 0.81818,
+            "f1": 0.85714,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      }
+    }
+  },
+  "earth32-results": {
+    "archive": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "model": "5595fb4a7dd23bbf0c78a26928b11b15ee29c0646d68b2c94ba9e81df47c1ecf",
+    "nms": 0.45,
+    "iou": 0.5,
+    "zone": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.9
+      ],
+      [
+        0.25,
+        0.9
+      ]
+    ],
+    "results": {
+      "test": {
+        "images": 34,
+        "excavator": {
+          "before": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.66667,
+            "recall": 0.33333,
+            "f1": 0.44444,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.66667,
+            "f1": 0.8,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 6,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.75,
+            "recall": 0.66667,
+            "f1": 0.70588,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "extra": {
+        "images": 67,
+        "excavator": {
+          "before": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 17,
+            "precision": 0.85714,
+            "recall": 0.26087,
+            "f1": 0.4,
+            "small": 1,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 15,
+            "fp": 10,
+            "fn": 8,
+            "precision": 0.6,
+            "recall": 0.65217,
+            "f1": 0.625,
+            "small": 1,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 13,
+            "precision": 0.44444,
+            "recall": 0.23529,
+            "f1": 0.30769,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 15,
+            "fp": 8,
+            "fn": 2,
+            "precision": 0.65217,
+            "recall": 0.88235,
+            "f1": 0.75,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 11,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.84615,
+            "recall": 0.91667,
+            "f1": 0.88,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "val": {
+        "images": 57,
+        "excavator": {
+          "before": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.4,
+            "recall": 0.66667,
+            "f1": 0.5,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 2,
+            "fp": 6,
+            "fn": 1,
+            "precision": 0.25,
+            "recall": 0.66667,
+            "f1": 0.36364,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 6,
+            "fp": 5,
+            "fn": 2,
+            "precision": 0.54545,
+            "recall": 0.75,
+            "f1": 0.63158,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 11,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0.78571,
+            "recall": 1.0,
+            "f1": 0.88,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      }
+    }
+  },
+  "earth640-results": {
+    "archive": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "model": "8cc49b05003863564e9f7fae8b6c4f264bec9d1f2ba0c413a2c3c4bd22edad88",
+    "nms": 0.45,
+    "iou": 0.5,
+    "zone": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.9
+      ],
+      [
+        0.25,
+        0.9
+      ]
+    ],
+    "results": {
+      "test": {
+        "images": 34,
+        "excavator": {
+          "before": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.66667,
+            "recall": 0.33333,
+            "f1": 0.44444,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 9,
+            "fp": 7,
+            "fn": 3,
+            "precision": 0.5625,
+            "recall": 0.75,
+            "f1": 0.64286,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.77778,
+            "recall": 0.77778,
+            "f1": 0.77778,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "extra": {
+        "images": 67,
+        "excavator": {
+          "before": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 17,
+            "precision": 0.85714,
+            "recall": 0.26087,
+            "f1": 0.4,
+            "small": 1,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 15,
+            "fp": 4,
+            "fn": 8,
+            "precision": 0.78947,
+            "recall": 0.65217,
+            "f1": 0.71429,
+            "small": 1,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 13,
+            "precision": 0.44444,
+            "recall": 0.23529,
+            "f1": 0.30769,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 11,
+            "fp": 25,
+            "fn": 6,
+            "precision": 0.30556,
+            "recall": 0.64706,
+            "f1": 0.41509,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 2,
+            "precision": 0.71429,
+            "recall": 0.83333,
+            "f1": 0.76923,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      },
+      "val": {
+        "images": 57,
+        "excavator": {
+          "before": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.4,
+            "recall": 0.66667,
+            "f1": 0.5,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 2,
+            "precision": 0.2,
+            "recall": 0.33333,
+            "f1": 0.25,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "dump_truck": {
+          "before": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 8,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "small": 0,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 6,
+            "fp": 16,
+            "fn": 2,
+            "precision": 0.27273,
+            "recall": 0.75,
+            "f1": 0.4,
+            "small": 0,
+            "small_tp": 0
+          }
+        },
+        "wheel_loader": {
+          "after": {
+            "tp": 10,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.83333,
+            "recall": 0.90909,
+            "f1": 0.86957,
+            "small": 0,
+            "small_tp": 0
+          }
+        }
+      }
+    }
+  },
+  "fall-results": {
+    "sample_hz": 6,
+    "model_sha256": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "metrics": {
+      "aspect": {
+        "tp": 15,
+        "fp": 28,
+        "fn": 64,
+        "tn": 53,
+        "precision": 0.3488372093023256,
+        "recall": 0.189873417721519,
+        "accuracy": 0.425
+      },
+      "archive": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 79,
+        "tn": 81,
+        "precision": null,
+        "recall": 0.0,
+        "accuracy": 0.50625
+      },
+      "motion": {
+        "tp": 66,
+        "fp": 9,
+        "fn": 13,
+        "tn": 72,
+        "precision": 0.88,
+        "recall": 0.8354430379746836,
+        "accuracy": 0.8625
+      }
+    },
+    "by_subject": {
+      "1": {
+        "aspect": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 14,
+          "tn": 16,
+          "precision": 1.0,
+          "recall": 0.125,
+          "accuracy": 0.5625
+        },
+        "archive": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 16,
+          "tn": 16,
+          "precision": null,
+          "recall": 0.0,
+          "accuracy": 0.5
+        },
+        "motion": {
+          "tp": 16,
+          "fp": 3,
+          "fn": 0,
+          "tn": 13,
+          "precision": 0.8421052631578947,
+          "recall": 1.0,
+          "accuracy": 0.90625
+        }
+      },
+      "2": {
+        "aspect": {
+          "tp": 4,
+          "fp": 10,
+          "fn": 21,
+          "tn": 13,
+          "precision": 0.2857142857142857,
+          "recall": 0.16,
+          "accuracy": 0.3541666666666667
+        },
+        "archive": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 25,
+          "tn": 23,
+          "precision": null,
+          "recall": 0.0,
+          "accuracy": 0.4791666666666667
+        },
+        "motion": {
+          "tp": 23,
+          "fp": 4,
+          "fn": 2,
+          "tn": 19,
+          "precision": 0.8518518518518519,
+          "recall": 0.92,
+          "accuracy": 0.875
+        }
+      },
+      "3": {
+        "aspect": {
+          "tp": 8,
+          "fp": 9,
+          "fn": 13,
+          "tn": 13,
+          "precision": 0.47058823529411764,
+          "recall": 0.38095238095238093,
+          "accuracy": 0.4883720930232558
+        },
+        "archive": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 21,
+          "tn": 22,
+          "precision": null,
+          "recall": 0.0,
+          "accuracy": 0.5116279069767442
+        },
+        "motion": {
+          "tp": 16,
+          "fp": 2,
+          "fn": 5,
+          "tn": 20,
+          "precision": 0.8888888888888888,
+          "recall": 0.7619047619047619,
+          "accuracy": 0.8372093023255814
+        }
+      },
+      "4": {
+        "aspect": {
+          "tp": 1,
+          "fp": 9,
+          "fn": 16,
+          "tn": 11,
+          "precision": 0.1,
+          "recall": 0.058823529411764705,
+          "accuracy": 0.32432432432432434
+        },
+        "archive": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 17,
+          "tn": 20,
+          "precision": null,
+          "recall": 0.0,
+          "accuracy": 0.5405405405405406
+        },
+        "motion": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 6,
+          "tn": 20,
+          "precision": 1.0,
+          "recall": 0.6470588235294118,
+          "accuracy": 0.8378378378378378
+        }
+      }
+    }
+  },
+  "floor-results": {
+    "model": "90d967e2185999e2e3c0dcc368b7bd3b2b6e5c68130925b6a0b5d2d1bd157f8d",
+    "metrics": {
+      "original": {
+        "before": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "small": 0,
+          "small_tp": 0
+        },
+        "after": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "small": 0,
+          "small_tp": 0
+        }
+      },
+      "additional": {
+        "before": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 13,
+          "precision": 0.8,
+          "recall": 0.23529,
+          "f1": 0.36364,
+          "small": 0,
+          "small_tp": 0
+        },
+        "after": {
+          "tp": 11,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.78571,
+          "recall": 0.64706,
+          "f1": 0.70968,
+          "small": 0,
+          "small_tp": 0
+        }
+      },
+      "reports": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "small": 0,
+          "small_tp": 0
+        },
+        "after": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "small": 0,
+          "small_tp": 0
+        }
+      }
+    }
+  },
+  "long-replay": {
+    "positive": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 8,
+        "ignored": 0
+      }
+    },
+    "negative": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0
+      }
+    },
+    "near_pair": {
+      "before": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "ignored": 0
+      }
+    },
+    "far_single": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0
+      }
+    }
+  },
+  "replay": {
+    "excavators": {
+      "positive": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "ignored": 0
+        },
+        "after": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "ignored": 0
+        }
+      },
+      "negative": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "ignored": 0
+        },
+        "after": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "ignored": 0
+        }
+      },
+      "near_pair": {
+        "before": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "ignored": 0
+        },
+        "after": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "ignored": 0
+        }
+      },
+      "far_single": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "ignored": 0
+        },
+        "after": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "ignored": 0
+        }
+      }
+    },
+    "rails": {
+      "wa-face-exposed-roof-edge": {
+        "expected": "present",
+        "candidates": 0
+      },
+      "usace-roof-guardrail": {
+        "expected": "absent",
+        "candidates": 0
+      }
+    },
+    "gear": {
+      "safety_helmet": [
+        1,
+        0,
+        1
+      ],
+      "safety_jacket": [
+        2,
+        0,
+        0
+      ]
+    },
+    "coverage": {
+      "Gemini_Generated_Image_n8amkyn8amkyn8am.png": {
+        "frames": 1,
+        "0": 1,
+        "1": 1,
+        "3": 1,
+        "4": 1,
+        "new_opening_frames": 0
+      },
+      "Gemini_Generated_Image_txwocttxwocttxwo.png": {
+        "frames": 1,
+        "0": 1,
+        "new_opening_frames": 0
+      },
+      "Gemini_Generated_Image_wegig6wegig6wegi.png": {
+        "frames": 1,
+        "0": 1,
+        "new_opening_frames": 0
+      },
+      "H-220720_A16_N-07_001_0001.jpg": {
+        "frames": 1,
+        "new_opening_frames": 1
+      },
+      "H-220805_A26_N-01_001_0001.jpg": {
+        "frames": 1,
+        "new_opening_frames": 0
+      },
+      "H-220805_A26_N-03_001_0001.jpg": {
+        "frames": 1,
+        "14": 1,
+        "new_opening_frames": 0
+      },
+      "H-220908_E31_N-43_006_0001.jpg": {
+        "frames": 1,
+        "new_opening_frames": 0
+      },
+      "H-220908_E31_N-44_002_0001.jpg": {
+        "frames": 1,
+        "new_opening_frames": 0
+      },
+      "H-220927_E01_N-50_003_0001.jpg": {
+        "frames": 1,
+        "1": 1,
+        "4": 1,
+        "new_opening_frames": 0
+      },
+      "OIP (1).webp": {
+        "frames": 1,
+        "new_opening_frames": 0
+      },
+      "OIP.webp": {
+        "frames": 1,
+        "3": 1,
+        "new_opening_frames": 0
+      },
+      "14911573_3840_2160_60fps.mp4": {
+        "frames": 16,
+        "0": 16,
+        "new_opening_frames": 0,
+        "1": 11
+      },
+      "Construction_Site_Accident_Video.mp4": {
+        "frames": 7,
+        "0": 7,
+        "4": 7,
+        "new_opening_frames": 1,
+        "1": 1
+      },
+      "Construction_Site_CCTV_Video_Generation.mp4": {
+        "frames": 7,
+        "0": 3,
+        "1": 7,
+        "new_opening_frames": 0
+      },
+      "Construction_Site_Danger_Revealed.mp4": {
+        "frames": 7,
+        "new_opening_frames": 3,
+        "15": 3,
+        "14": 1
+      },
+      "Construction_Site_Hole_Revealed.mp4": {
+        "frames": 7,
+        "10": 2,
+        "new_opening_frames": 5,
+        "14": 3,
+        "0": 1,
+        "3": 1,
+        "1": 1
+      },
+      "Construction_Site_Safety_Gap_Video.mp4": {
+        "frames": 7,
+        "new_opening_frames": 7,
+        "1": 2
+      },
+      "Construction_Worker_Slips_and_Falls.mp4": {
+        "frames": 7,
+        "0": 3,
+        "new_opening_frames": 0,
+        "4": 1
+      }
+    }
+  },
+  "second": {
+    "positive": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "ignored": 0
+      }
+    },
+    "negative": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 0
+      }
+    },
+    "near_pair": {
+      "before": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 3,
+        "ignored": 0
+      }
+    },
+    "far_single": {
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "ignored": 0
+      },
+      "after": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "ignored": 1
+      }
+    }
+  },
+  "shift": {
+    "open_manhole": {
+      "images": 152,
+      "before": {
+        "tp": 32,
+        "fp": 7,
+        "fn": 122,
+        "precision": 0.82051,
+        "recall": 0.20779,
+        "f1": 0.33161,
+        "small": 0,
+        "small_tp": 0
+      },
+      "after": {
+        "tp": 67,
+        "fp": 12,
+        "fn": 87,
+        "precision": 0.8481,
+        "recall": 0.43506,
+        "f1": 0.57511,
+        "small": 0,
+        "small_tp": 0
+      }
+    },
+    "good_road": {
+      "images": 100,
+      "before": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "small": 0,
+        "small_tp": 0
+      },
+      "after": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "small": 0,
+        "small_tp": 0
+      }
+    },
+    "Hole_Revealed": {
+      "images": 5,
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "small": 0,
+        "small_tp": 0
+      },
+      "after": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "small": 0,
+        "small_tp": 0
+      }
+    },
+    "Safety_Gap_Video": {
+      "images": 7,
+      "before": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 7,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "small": 0,
+        "small_tp": 0
+      },
+      "after": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "small": 0,
+        "small_tp": 0
+      }
+    }
+  },
+  "site-results": {
+    "archive": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "model": "989fa1b2521ee3b88dfdcfde9fe8da211c0b62e658b64ee979834926af945cd1",
+    "nms": 0.45,
+    "iou": 0.5,
+    "zone": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.9
+      ],
+      [
+        0.25,
+        0.9
+      ]
+    ],
+    "results": {
+      "val": {
+        "images": 200,
+        "person": {
+          "before": {
+            "tp": 151,
+            "fp": 18,
+            "fn": 330,
+            "precision": 0.89349,
+            "recall": 0.31393,
+            "f1": 0.46462,
+            "small": 121,
+            "small_tp": 25
+          },
+          "after": {
+            "tp": 396,
+            "fp": 25,
+            "fn": 85,
+            "precision": 0.94062,
+            "recall": 0.82328,
+            "f1": 0.87805,
+            "small": 121,
+            "small_tp": 55
+          }
+        },
+        "counts": {
+          "before": {
+            "mae": 1.58,
+            "exact": 29,
+            "zone": {
+              "tp": 38,
+              "fp": 6,
+              "fn": 33,
+              "tn": 31,
+              "excluded": 92,
+              "unresolved": 0
+            }
+          },
+          "after": {
+            "mae": 0.39,
+            "exact": 162,
+            "zone": {
+              "tp": 65,
+              "fp": 0,
+              "fn": 6,
+              "tn": 37,
+              "excluded": 92,
+              "unresolved": 6
+            }
+          }
+        },
+        "helmet": {
+          "after": {
+            "tp": 176,
+            "fp": 11,
+            "fn": 118,
+            "precision": 0.94118,
+            "recall": 0.59864,
+            "f1": 0.73181,
+            "small": 153,
+            "small_tp": 36
+          }
+        },
+        "vest": {
+          "after": {
+            "tp": 267,
+            "fp": 20,
+            "fn": 73,
+            "precision": 0.93031,
+            "recall": 0.78529,
+            "f1": 0.85167,
+            "small": 141,
+            "small_tp": 74
+          }
+        },
+        "no_helmet": {
+          "after": {
+            "tp": 71,
+            "fp": 6,
+            "fn": 108,
+            "precision": 0.92208,
+            "recall": 0.39665,
+            "f1": 0.55469,
+            "small": 104,
+            "small_tp": 9
+          }
+        },
+        "no_vest": {
+          "after": {
+            "tp": 70,
+            "fp": 4,
+            "fn": 60,
+            "precision": 0.94595,
+            "recall": 0.53846,
+            "f1": 0.68627,
+            "small": 50,
+            "small_tp": 3
+          }
+        },
+        "forklift": {
+          "before": {
+            "tp": 14,
+            "fp": 3,
+            "fn": 59,
+            "precision": 0.82353,
+            "recall": 0.19178,
+            "f1": 0.31111,
+            "small": 3,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 55,
+            "fp": 16,
+            "fn": 18,
+            "precision": 0.77465,
+            "recall": 0.75342,
+            "f1": 0.76389,
+            "small": 3,
+            "small_tp": 0
+          }
+        }
+      }
+    }
+  },
+  "site640-results": {
+    "archive": "21a8f0c880c88fc1f172b967ab4d86fc242364e88efa7dcd8e7a16c425295ccb",
+    "model": "c57cc3c38f4a9c913fc9d5a77190e4ec229c3fa42d1b4648b1f63481159da473",
+    "nms": 0.45,
+    "iou": 0.5,
+    "zone": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.9
+      ],
+      [
+        0.25,
+        0.9
+      ]
+    ],
+    "results": {
+      "val": {
+        "images": 200,
+        "person": {
+          "before": {
+            "tp": 151,
+            "fp": 18,
+            "fn": 330,
+            "precision": 0.89349,
+            "recall": 0.31393,
+            "f1": 0.46462,
+            "small": 121,
+            "small_tp": 25
+          },
+          "after": {
+            "tp": 423,
+            "fp": 36,
+            "fn": 58,
+            "precision": 0.92157,
+            "recall": 0.87942,
+            "f1": 0.9,
+            "small": 121,
+            "small_tp": 77
+          }
+        },
+        "counts": {
+          "before": {
+            "mae": 1.58,
+            "exact": 29,
+            "zone": {
+              "tp": 38,
+              "fp": 6,
+              "fn": 33,
+              "tn": 31,
+              "excluded": 92,
+              "unresolved": 0
+            }
+          },
+          "after": {
+            "mae": 0.26,
+            "exact": 165,
+            "zone": {
+              "tp": 68,
+              "fp": 4,
+              "fn": 3,
+              "tn": 33,
+              "excluded": 92,
+              "unresolved": 3
+            }
+          }
+        },
+        "helmet": {
+          "after": {
+            "tp": 209,
+            "fp": 10,
+            "fn": 85,
+            "precision": 0.95434,
+            "recall": 0.71088,
+            "f1": 0.81481,
+            "small": 153,
+            "small_tp": 72
+          }
+        },
+        "vest": {
+          "after": {
+            "tp": 292,
+            "fp": 18,
+            "fn": 48,
+            "precision": 0.94194,
+            "recall": 0.85882,
+            "f1": 0.89846,
+            "small": 141,
+            "small_tp": 101
+          }
+        },
+        "no_helmet": {
+          "after": {
+            "tp": 75,
+            "fp": 8,
+            "fn": 104,
+            "precision": 0.90361,
+            "recall": 0.41899,
+            "f1": 0.57252,
+            "small": 104,
+            "small_tp": 14
+          }
+        },
+        "no_vest": {
+          "after": {
+            "tp": 75,
+            "fp": 1,
+            "fn": 55,
+            "precision": 0.98684,
+            "recall": 0.57692,
+            "f1": 0.72816,
+            "small": 50,
+            "small_tp": 3
+          }
+        },
+        "forklift": {
+          "before": {
+            "tp": 14,
+            "fp": 3,
+            "fn": 59,
+            "precision": 0.82353,
+            "recall": 0.19178,
+            "f1": 0.31111,
+            "small": 3,
+            "small_tp": 0
+          },
+          "after": {
+            "tp": 59,
+            "fp": 21,
+            "fn": 14,
+            "precision": 0.7375,
+            "recall": 0.80822,
+            "f1": 0.77124,
+            "small": 3,
+            "small_tp": 1
+          }
+        }
+      }
+    }
+  },
+  "weights": {
+    "earth.onnx": "e54b7d1fcfe0ed0f404ffd1b377a2d6e8261c98c51018338a78e08f0c69a1c02",
+    "motion-model.json": "31c87fd251fbed8888fc727f1862d276626cf5de04dfb824ea607e32730e4f75",
+    "site.onnx": "c57cc3c38f4a9c913fc9d5a77190e4ec229c3fa42d1b4648b1f63481159da473",
+    "void.onnx": "90d967e2185999e2e3c0dcc368b7bd3b2b6e5c68130925b6a0b5d2d1bd157f8d",
+    "experiments/earth32.onnx": "5595fb4a7dd23bbf0c78a26928b11b15ee29c0646d68b2c94ba9e81df47c1ecf",
+    "experiments/earth640.onnx": "8cc49b05003863564e9f7fae8b6c4f264bec9d1f2ba0c413a2c3c4bd22edad88",
+    "experiments/site.onnx": "989fa1b2521ee3b88dfdcfde9fe8da211c0b62e658b64ee979834926af945cd1",
+    "training/earth.pt": "7933bbbb190cb85dc261862d90058d177d99063b1a064ddd048a9105961110f2",
+    "training/earth32.pt": "d293b9a54a6cc26b816540c61dc196c40e0387449dbe2c07e003e1d0c34ed8c3",
+    "training/site.pt": "f2bdbec4534e8126ec096095135b99a9edc3e6d35d0627dfc3659b6bc70a04fb",
+    "training/void.pt": "d04b9fe7a16b8a3d6479a2dd3f479eeaa2272c0508696fa8c340b3311db662f8"
+  },
+  "splits": {
+    "earth": {
+      "task": "earth",
+      "retained": {
+        "val": 57,
+        "test": 34,
+        "train": 232,
+        "extra": 67
+      },
+      "dropped": {
+        "train": 7,
+        "extra": 1
+      },
+      "objects": {
+        "val": {
+          "wheel_loader": 11,
+          "dump_truck": 8,
+          "excavator": 3
+        },
+        "test": {
+          "wheel_loader": 9,
+          "dump_truck": 12
+        },
+        "train": {
+          "excavator": 84,
+          "dump_truck": 60,
+          "wheel_loader": 50
+        },
+        "extra": {
+          "excavator": 23,
+          "wheel_loader": 12,
+          "dump_truck": 17
+        }
+      }
+    },
+    "site": {
+      "task": "site",
+      "retained": {
+        "val": 200,
+        "train": 799
+      },
+      "dropped": {
+        "train": 1
+      },
+      "objects": {
+        "val": {
+          "person": 481,
+          "no_helmet": 179,
+          "no_vest": 130,
+          "vest": 340,
+          "helmet": 294,
+          "forklift": 73
+        },
+        "train": {
+          "person": 1961,
+          "vest": 1476,
+          "helmet": 1281,
+          "forklift": 275,
+          "no_helmet": 634,
+          "no_vest": 436
+        }
+      }
+    }
+  },
+  "posture": {
+    "demo": {
+      "frames": 48,
+      "single": 47,
+      "posture": false,
+      "first_sample": null
+    },
+    "metrics": {
+      "motion": {
+        "tp": 66,
+        "fp": 9,
+        "fn": 13,
+        "tn": 72,
+        "precision": 0.88,
+        "recall": 0.8354430379746836,
+        "accuracy": 0.8625
+      },
+      "posture": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 68,
+        "tn": 81,
+        "precision": 1.0,
+        "recall": 0.13924050632911392,
+        "accuracy": 0.575
+      },
+      "combined": {
+        "tp": 66,
+        "fp": 9,
+        "fn": 13,
+        "tn": 72,
+        "precision": 0.88,
+        "recall": 0.8354430379746836,
+        "accuracy": 0.8625
+      }
+    }
+  },
+  "posture12": {
+    "demo": {
+      "frames": 48,
+      "single": 47,
+      "posture": true,
+      "first_sample": 26
+    },
+    "metrics": {
+      "motion": {
+        "tp": 66,
+        "fp": 9,
+        "fn": 13,
+        "tn": 72,
+        "precision": 0.88,
+        "recall": 0.8354430379746836,
+        "accuracy": 0.8625
+      },
+      "posture": {
+        "tp": 12,
+        "fp": 1,
+        "fn": 67,
+        "tn": 80,
+        "precision": 0.9230769230769231,
+        "recall": 0.1518987341772152,
+        "accuracy": 0.575
+      },
+      "combined": {
+        "tp": 66,
+        "fp": 10,
+        "fn": 13,
+        "tn": 71,
+        "precision": 0.868421052631579,
+        "recall": 0.8354430379746836,
+        "accuracy": 0.85625
+      }
+    }
+  },
+  "pc_cpu": {
+    "archive": {
+      "median_ms": 316.49,
+      "p95_ms": 445.56
+    },
+    "earth": {
+      "median_ms": 33.53,
+      "p95_ms": 57.95
+    },
+    "site": {
+      "median_ms": 68.37,
+      "p95_ms": 105.97
+    },
+    "void": {
+      "median_ms": 51.0,
+      "p95_ms": 89.86
+    }
+  }
+}

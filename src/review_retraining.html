@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개구부 검출 비교 | 산업안전 AI</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#10171c;color:#ecf3f6;font:16px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:1300px;padding:4vh 4vw;margin:auto} h1{letter-spacing:-.06em;margin:8px 0 14px;font-size:clamp(26px,4vw,44px)}
+b,small{color:#75ded0}small{letter-spacing:2px}p,footer{color:#b3c5ce;font-size:14px} .stats,.pair,nav,header{display:flex;gap:12px;flex-wrap:wrap}
+article,section{background:#1a262e;border:1px solid #32414b;border-radius:14px;flex:1;padding:16px;min-width:235px}
+strong{display:block;font-size:27px}nav{margin:24px 0 12px;align-items:center}header{justify-content:space-between;align-items:center;margin-bottom:10px}
+button,select{padding:10px 14px;color:inherit;background:#21323e;border:1px solid #405766;border-radius:8px;font-size:14px;cursor:pointer}
+button:hover{background:#325867}canvas{width:100%;display:block;max-height:51vh;object-fit:contain}footer{margin-top:26px;border-top:1px solid #34414c;padding-top:16px}
+em{font-style:normal;color:#ffc065}a{color:inherit}#status{margin-left:auto} @media(max-width:760px){article{flex-basis:100%}section{min-width:150px}#status{margin:0}}
+</style>
+<main><small>산업안전 AI　/　검출 검토</small><h1>열린 바닥을 어디까지 찾았나</h1>
+<div class="stats"><section>추가 평가 · 실제 현장 사진<strong>27장</strong>개구부 17개 · 대조 10장</section>
+<section>찾은 개구부<strong>@tp0 → <b>@tp1개</b></strong>재현율 @recall0 → @recall1</section>
+<section>잘못 표시한 박스<strong>@fp0 → <em>@fp1개</em></strong>중복과 위치 오류 포함</section></div>
+<p>아래는 기존 실패 사례 2장과 추가 평가 27장이다. 상단 통계는 추가 평가만 집계했다. <b>초록은 수동 정답</b>, <em>주황은 모델 예측</em>이다. 점수 0.25 이상, 정답과 겹치는 비율(IoU) 0.50 이상으로 채점했다.</p>
+<nav><select id="filter" aria-label="사례 선택"><option>전체 사례</option><option>새로 찾은 개구부</option><option>여전히 놓친 사례</option><option>재학습 후 오탐</option><option>대조 사진</option></select>
+<button id="prev">← 이전</button><button id="next">다음 →</button><label><input type="checkbox" checked id="gt">정답 표시</label><span id="status"></span></nav>
+<div class="pair"><article><header>기존 모델 <span></span></header><canvas></canvas></article><article><header>개구부 전용 모델 <span></span></header><canvas></canvas></article></div>
+<footer>현장 간 독립성이 확인되지 않은 개발 실험으로, 안전 판정에 사용할 수 없다. 좌우 방향키로 사진을 바꿀 수 있다.<br>
+<a href="https://github.com/Trilives/argus/tree/1f2e39583ea02384f2f520870058368e17fc436b/data/gold_images">Wu 외, ARGus / RCASR</a> · China Construction Third Engineering Bureau (Shenzhen) Co., Ltd. · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 축소본에 수동 경계와 예측을 표시했다.</footer></main>
+<script>
+const rows=/*DATA*/[], el=id=>document.getElementById(id)
+let index=0, seq=0
+function draw(step=0){
+ const set=rows.filter(r=>[true,r.counts[1][0]>r.counts[0][0],r.counts[1][2]>0,r.counts[1][1]>0,!r.gt.length][el('filter').selectedIndex])
+ index=(index+step+set.length)%set.length
+ const r=set[index], token=++seq, img=new Image()
+ el('status').textContent=(index+1)+' / '+set.length+'　·　'+(r.id===2||r.id===147?'기존':'추가')+' #'+r.id
+ img.onload=()=>{if(token!==seq)return
+ document.querySelectorAll('article').forEach((panel,k)=>{
+  const canvas=panel.querySelector('canvas'),c=canvas.getContext('2d'),w=canvas.width=img.width,h=canvas.height=img.height
+  c.drawImage(img,0,0)
+  const rect=([a,b,x,y],color,dash)=>{c.strokeStyle=color;c.lineWidth=w*.006;c.setLineDash(dash?[14,8]:[]);c.strokeRect(a*w,b*h,(x-a)*w,(y-b)*h)}
+  for(const hit of r[k?'after':'before'])rect(hit.box,'#ffac31',false)
+  if(el('gt').checked)for(const box of r.gt)rect(box,'#2bffd9',true)
+  const [tp,fp,fn]=r.counts[k]
+  panel.querySelector('span').textContent='정탐 '+tp+'　오탐 '+fp+'　미탐 '+fn
+ })}
+ img.src='data:image/jpeg;base64,'+r.photo
+}
+el('prev').onclick=()=>draw(-1);el('next').onclick=()=>draw(1)
+el('filter').onchange=()=>{index=0;draw()};el('gt').onchange=()=>draw()
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft'].includes(e.key))draw(e.key==='ArrowRight'?1:-1)}
+draw()
+</script></html>
