@@ -1,5 +1,11 @@
 # Smart Construction Safety
 
+## Orion O6 전용 모델과 X2 시뮬레이션
+
+YOLOv8n 3개를 CIX P1용으로 컴파일했다. 사진 6장과 공통 영상 첫 프레임을 비교해 ONNX 박스 33개 중 31개가 변환 후에도 대응했다. 영상에서 낮은 점수의 중장비 박스 2개가 사라졌다. 실물 보드 처리 속도는 미측정이다.
+
+[실험 결과·재현 방법](docs/orion_o6_ko.md) · [변환 전후 박스와 점수](docs/orion_parity.json) · [실기용 벤치마크](src/orion_board.py)
+
 [기능별 정답 검토 화면 만들기 · RK3588 진단과 PC 처리 속도](docs/feature_audit_ko.md)
 
 ## 현장 사진에서 놓친 개구부를 다시 찾기
@@ -23,7 +29,7 @@ YOLOv8 기반 건설 현장 위험 요소 탐지 프로젝트입니다. 산업 �
 - 프로젝트 구조 설계와 안전 이미지 데이터셋 탐색 및 구성
 - 데이터 라벨링, YOLOv8 탐지·세그멘테이션 모델 학습 및 튜닝
 - 학습 모델을 이미지와 영상에 적용하는 프로그램 구현 및 결과 확인
-- Orion Board용 RKNN 모델 변환과 보드 탑재 시도
+- 초기 RK3588용 RKNN 변환과 후속 Orion O6용 CIX 변환·시뮬레이션
 
 발표자료 제작과 최종 발표를 제외한 기술 작업을 담당했습니다.
 
@@ -37,7 +43,7 @@ YOLOv8 기반 건설 현장 위험 요소 탐지 프로젝트입니다. 산업 �
 | [`runs/segment/`](runs/segment/) | 이미지·영상 탐지 결과 |
 | [`videos_input/`](videos_input/) | 테스트 입력 영상 |
 | [`videos_output/`](videos_output/) | PC 추론 결과 영상 |
-| [`orion_deploy/`](orion_deploy/) | 보드 탑재를 위해 준비한 RKNN 파일 |
+| [`orion_deploy/`](orion_deploy/) | 초기 RK3588용 RKNN 파일과 비교 영상. Orion O6에는 CIX를 사용 |
 
 ## 확인 가능한 결과
 
