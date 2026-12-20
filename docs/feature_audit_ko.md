@@ -12,6 +12,14 @@ python -m src.feature_gallery DATA WEIGHTS
 
 생성된 features.html은 오프라인에서 열 수 있다. 지정 구역 폭을 바꾸면 현재 사진만 다시 계산한다. 사진과 영상은 로컬 연구용으로 유지한다.
 
+### 넘어짐 영상에 표시되는 두 가지 결과
+
+FFmpeg의 libass 필터와 ffprobe, 한글 글꼴, scikit-learn이 필요하다. 기본 실행은 2·3·4번 피험자 영상 128편으로 분류기를 다시 학습한다. 1번 피험자 영상의 최종 점수가 저장해 둔 교차검증 점수와 0.001 이내로 일치해야 한다. 재현용 캐시를 쓰려면 이 분할에서 학습한 파라미터 JSON만 --fold로 지정한다.
+
+- 오른쪽에는 영상 전체의 사후 분류 점수를 고정해 표시한다. 이 값은 재생 중 경고에 사용하지 않는다.
+- 왼쪽은 첫 1초 이후 약 6Hz로 해당 시점까지의 광학 흐름 특징을 누적해 다시 분류한다. 0.50 이상이 세 번 연속 나오면 경고를 영상 끝까지 유지한다. 시간은 원본 영상의 프레임 타임스탬프로 계산한다. fall-review.mp4와 fall-timeline.json에 저장한다.
+- 위 규칙은 선택한 영상의 실험용 시각화다. 모델은 전체 영상을 분류하도록 학습했다. 짧은 구간의 점수와 경고 지연은 별도 검증이 필요하다. 전체 영상 평가의 재현율을 이 경고에 적용할 수 없다.
+
 ## 기존 변환 파일과 재생 속도
 
 두 best.rknn은 SHA-256이 동일하다. befafd4eb44e6d231077160caf56bcbeb35c558e59b4e140978c06b80b51e90e
@@ -50,6 +58,8 @@ Windows ONNX Runtime CPU 2스레드, OpenCV 1스레드, 동일 1280×720 영상 
 | 개구부 YOLOv8n | 512 | 240.2 | 1.5 | 25.3 | 3.38 |
 
 재현 시 모델과 --profile을 archive, site, earth, void 중 맞는 값으로 지정한다. 새 3개 모델은 ONNX이고 RKNN으로 변환하지 않았다. 실제 보드 FPS는 미측정이다.
+
+640·416·512는 정사각형 입력 한 변의 픽셀 수다. 세 YOLOv8n 검출 모델 모두 ONNX opset 17이며 출력 형태는 각각 1×10×8400, 1×7×3549, 1×5×5376이다. 보드가 [Radxa Orion O6라면 전용 YOLOv8n 절차](https://docs.radxa.com/en/orion/o6/app-development/artificial-intelligence/Vision/yolov8n)에 따라 이 가중치와 출력에 맞춰 CIX SDK로 변환해야 한다. 공개 데모의 기본 클래스 수를 그대로 사용하면 안 된다. 모델별 정답 대조, NPU 실행 확인, 동시 실행 시 지연·누락·발열 측정을 마친 뒤 현장 요구 조건과 비교한다.
 
 ```bash
 python -m src.edge_probe models/best.onnx orion_deploy/videos_input/Construction_Site_Accident_Video.mp4 --backend cpu --profile archive --frames 48 --save archive.mp4 --report archive.json

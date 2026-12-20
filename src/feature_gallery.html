@@ -25,7 +25,7 @@ const notes=[
 ['굴착기 확인','2대 일치','서로 떨어진 굴착기 두 대를 표시합니다. 회전 반경과 작업자 접근 여부는 계산하지 않습니다.','23대 중 15대 검출','추가 67장에서 8대 미탐 · 0대 오탐. 별도 도로 영상에서는 가려진 굴착기를 8번 모두 놓쳤습니다.'],
 ['덤프트럭 확인','1대 일치','덤프트럭이 등장하는 장면을 찾습니다. 후진 여부나 운전자 사각지대는 판정할 수 없습니다.','12대 중 8대 검출','테스트 34장에서 4대 미탐 · 3대 오탐'],
 ['바닥 개구부 확인','1곳 일치','바닥의 열린 부분을 검토 대상으로 표시합니다. 덮개 안전성이나 깊이는 판정하지 않습니다.','17곳 중 11곳 검출','추가 사진 27장에서 6곳 미탐 · 3곳 오탐. 이 사진은 별도 기존 사례입니다.'],
-['넘어짐 검토','넘어짐 일치','학습에서 제외한 사람의 영상입니다. 광학 흐름 특징 78개로 영상 전체를 분류합니다. 발생 시각이나 사람 위치는 예측하지 않습니다.','79편 중 66편 검출','13편 미탐 · 일상 동작 81편 중 9편 오탐. 출연자 4명을 한 명씩 제외해 평가했습니다.']]
+['넘어짐 검토','넘어짐 일치','오른쪽은 영상 전체 점수입니다. 왼쪽 경고는 재생 시점까지의 점수가 0.50 이상으로 3회 연속 나오면 켜집니다.','전체 영상 기준 79편 중 66편 검출','13편 미탐 · 일상 동작 81편 중 9편 오탐. 4명을 한 명씩 제외해 평가했습니다. 재생 중 경고의 정확도는 따로 검증해야 합니다.']]
 let idx=0
 function position(b,w){let [x,y,u,v]=b;return x<=.02||u>=.98||v>=.98?'unknown':Math.abs((x+u)/2-.5)<=w/2+1e-9&&v>=.5&&v<=.9?'inside':'outside'}
 function overlay(el,c,detail=false){
@@ -62,6 +62,16 @@ function show(i){
  $('old').checked=$('truth').checked=false;$('pred').checked=true
  let model=idx<5?'YOLOv8n · 640':idx<7?'YOLOv8n · 416':idx===7?'YOLOv8n · 512':'광학 흐름 · 로지스틱 회귀'
  $('info').innerHTML='<strong>'+model+'</strong><p><b class="mint">'+(c.video?'검토 점수 '+c.score.toFixed(3):result)+'</b><br>'+desc+'</p>'+(c.video?'<p>정답과 예측 모두 넘어짐 · 기준 0.50<br>기존 박스 비율 규칙은 미탐</p>':c.id==='zone'?'<label>구역 폭</label><input id="width" aria-label="구역 폭" type="range" min="10" max="100" value="50"><p id="zonecount"></p>':'<p>정답 '+c.gt.length+' · 새 모델 '+c.hits.length+(c.old?' · 기존 '+c.old.length:'')+'<br><small>박스 위 숫자는 모델의 검출 점수입니다.</small></p>')+'<b>'+metric+'</b><p>'+limits+'</p><small>'+c.sample+'</small>'
+ if(c.video){
+  const panel=$('info').querySelectorAll('p')[1]
+  panel.textContent=c.trigger==null?'재생 중 경고 없음':'첫 경고 '+c.trigger.toFixed(2)+'초 · 실제 넘어짐 시작 시각은 따로 측정해야 합니다.'
+  if(c.trigger!=null){
+   const jump=document.createElement('button')
+   jump.textContent='경고 직전부터 보기 ▶'
+   jump.onclick=()=>{const v=$('stage').querySelector('video');v.currentTime=Math.max(0,c.trigger-1);v.play()}
+   panel.append(document.createElement('br'),jump)
+  }
+ }
  if(!$('viewer').open)$('viewer').showModal()
  picture($('stage'),c,true)
  if($('width'))$('width').oninput=redraw
