@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 336" fill="#f8f8f9" font-family="Arial, sans-serif">
+<rect width="960" height="336" rx="18" fill="#101115"/>
+<text x="38" y="48" fill="#ff6930" font-size="17" font-weight="bold" letter-spacing="2">RECALL    /    BASELINE  VS  RETRAINED</text>
+<path d="M38 73h880" stroke="#35373b"/>
+<g transform="translate(38 112)"><text y="4" font-size="19">Worker</text>
+<rect x="210" y="-11" rx="3" height="8" width="147.58" fill="#777b84"/>
+<rect x="210" y="2" rx="3" height="8" width="413.13000000000005" fill="#ff6930"/>
+<text x="880" y="4" text-anchor="end" font-size="20">31.4% → 87.9%</text></g>
+<g transform="translate(38 169)"><text y="4" font-size="19">Floor opening</text>
+<rect x="210" y="-11" rx="3" height="8" width="110.45" fill="#777b84"/>
+<rect x="210" y="2" rx="3" height="8" width="304.09000000000003" fill="#ff6930"/>
+<text x="880" y="4" text-anchor="end" font-size="20">23.5% → 64.7%</text></g>
+<g transform="translate(38 226)"><text y="4" font-size="19">Forklift</text>
+<rect x="210" y="-11" rx="3" height="8" width="90.24" fill="#777b84"/>
+<rect x="210" y="2" rx="3" height="8" width="379.76" fill="#ff6930"/>
+<text x="880" y="4" text-anchor="end" font-size="20">19.2% → 80.8%</text></g>
+<g transform="translate(38 283)"><text y="4" font-size="19">Fall (clip)</text>
+<rect x="210" y="-11" rx="3" height="8" width="89.3" fill="#777b84"/>
+<rect x="210" y="2" rx="3" height="8" width="392.45" fill="#ff6930"/>
+<text x="880" y="4" text-anchor="end" font-size="20">19% → 83.5%</text></g></svg>
